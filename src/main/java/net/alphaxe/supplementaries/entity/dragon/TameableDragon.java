@@ -285,6 +285,37 @@ public class TameableDragon extends TameableEntity {
         return ageProgress;
     }
 
+    public boolean canReproduce() {
+        DragonBreed breed = getBreed();
+
+        if (!isTamed() || breed == null) {
+            return false;
+        }
+
+        int limit = breed.getReproductionLimit();
+
+        return limit == -1 || reproductionCount < limit;
+    }
+
+    public boolean canMate(TameableDragon mate) {
+        return mate != null
+                && mate != this
+                && canReproduce()
+                && mate.canReproduce()
+                && isInLove()
+                && mate.isInLove();
+    }
+
+    public boolean canFly() {
+        return !isHatchling();
+    }
+
+    public void liftOff() {
+        if (canFly()) {
+            jump();
+        }
+    }
+
 
     @Override
     protected void initGoals() {

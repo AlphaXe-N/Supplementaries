@@ -222,9 +222,10 @@ public record DragonBreed(
             RegistryKey<DragonBreed> key,
             DynamicRegistryManager registries
     ) {
-        return registries.getOrThrow(REGISTRY_KEY)
-                .getEntry(key)
-                .orElse(null);
+        Registry<DragonBreed> registry =
+                registries.getOrThrow(REGISTRY_KEY);
+
+        return registry.getEntry(key.getValue()).orElse(null);
     }
 
 

@@ -5,6 +5,7 @@ import net.alphaxe.supplementaries.Supplementaries;
 import net.alphaxe.supplementaries.entity.custom.GlassItemFrameEntity;
 import net.alphaxe.supplementaries.entity.custom.GlowGlassItemFrameEntity;
 import net.alphaxe.supplementaries.entity.custom.ToretoiseEntity;
+import net.alphaxe.supplementaries.entity.dragon.TameableDragon;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -20,6 +21,21 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.BiomeKeys;
 
 public class ModEntities {
+
+    public static final EntityType<TameableDragon> TAMEABLE_DRAGON =
+            register(
+                    "tameable_dragon",
+                    EntityType.Builder.<TameableDragon>create(
+                                    TameableDragon::new,
+                                    SpawnGroup.CREATURE
+                            )
+                            .dimensions(
+                                    TameableDragon.BASE_WIDTH,
+                                    TameableDragon.BASE_HEIGHT
+                            )
+                            .maxTrackingRange(10)
+                            .trackingTickInterval(3)
+            );
 
     public static final EntityType<GlassItemFrameEntity> GLASS_ITEM_FRAME =
             register("glass_item_frame",
@@ -109,6 +125,11 @@ public class ModEntities {
                 50,
                 1,
                 2
+        );
+
+        FabricDefaultAttributeRegistry.register(
+                TAMEABLE_DRAGON,
+                TameableDragon.createAttributes()
         );
 
     }

@@ -25,7 +25,7 @@ public class ModBlocks {
     public static final Block HATCHABLE_EGG = registerBlock(
             "hatchable_egg",
             properties -> new HatchableEggBlock(
-                    AbstractBlock.Settings.create()
+                    properties
                             .mapColor(MapColor.BLACK)
                             .strength(0.0F, 9.0F)
                             .luminance(state -> 1)

@@ -1,15 +1,13 @@
 package net.alphaxe.supplementaries.entity.dragon.ai;
 
 import net.alphaxe.supplementaries.entity.dragon.TameableDragon;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.PathNodeType;
-import net.minecraft.entity.ai.pathing.WalkNodeEvaluator;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.minecraft.block.LeavesBlock;
 
 import java.util.EnumSet;
 
@@ -141,12 +139,13 @@ public class DragonFollowOwnerGoal extends Goal {
             }
 
             if (!dragon.canFly()) {
-                if (WalkNodeEvaluator.getLandNodeType(dragon, target)
-                        != PathNodeType.WALKABLE) {
+                BlockPos below = target.down();
+
+                if (!world.getBlockState(below).isSolidBlock(world, below)) {
                     continue;
                 }
 
-                if (world.getBlockState(target.down()).getBlock() instanceof LeavesBlock) {
+                if (world.getBlockState(below).getBlock() instanceof LeavesBlock) {
                     continue;
                 }
             }

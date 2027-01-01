@@ -2,10 +2,9 @@ package net.alphaxe.supplementaries.block.dragon;
 
 import net.alphaxe.supplementaries.block.entity.ModBlockEntities;
 import net.alphaxe.supplementaries.block.entity.custom.HatchableEggBlockEntity;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
-import net.minecraft.block.DragonEggBlock;
 import net.minecraft.block.BlockEntityProvider;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DragonEggBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -14,8 +13,8 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class HatchableEggBlock extends DragonEggBlock implements BlockEntityProvider {
@@ -52,16 +51,16 @@ public class HatchableEggBlock extends DragonEggBlock implements BlockEntityProv
             BlockState state,
             BlockEntityType<T> type
     ) {
+        if (world.isClient()) {
+            return null;
+        }
+
         if (type != ModBlockEntities.HATCHABLE_EGG_BE) {
             return null;
         }
 
-        return BlockWithEntity.validateTicker(
-                type,
-                ModBlockEntities.HATCHABLE_EGG_BE,
-                (tickWorld, pos, blockState, blockEntity) ->
-                        blockEntity.tickTransition()
-        );
+        return (tickWorld, pos, blockState, blockEntity) ->
+                ((HatchableEggBlockEntity) blockEntity).tickTransition();
     }
 
     @Override

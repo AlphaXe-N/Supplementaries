@@ -4,6 +4,7 @@ import net.alphaxe.supplementaries.block.ModBlocks;
 import net.alphaxe.supplementaries.block.entity.ModBlockEntities;
 import net.alphaxe.supplementaries.entity.ModEntities;
 import net.alphaxe.supplementaries.entity.dragon.CrossBreedingManager;
+import net.alphaxe.supplementaries.entity.dragon.ModDragonAbilityTypes;
 import net.alphaxe.supplementaries.entity.dragon.ModDragonBreeds;
 import net.alphaxe.supplementaries.item.ModItemGroups;
 import net.alphaxe.supplementaries.item.ModItems;
@@ -66,21 +67,26 @@ public class Supplementaries implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModDragonAbilityTypes.register();
+
 		ModEntities.registerModEntities();
 		ModBlocks.registerModBlocks();
 		ModItems.registerModItems();
 		ModItemGroups.registerItemGroups();
+
 		ModSounds.registerSounds();
 		ModFeatures.register();
 		ModPlantGeneration.generatePlants();
+
 		ModNetworking.registerPayloads();
 		ModParticles.registerParticles();
+
 		ModBlockEntities.registerBlockEntities();
+
 		ModDragonBreeds.register();
 		CrossBreedingManager.register();
-		CompostingChanceRegistry.INSTANCE.add(ModBlocks.CAVE_ROOT, 0.5F);
-		FlammableBlockRegistry.getDefaultInstance().add(ModBlocks.CAVE_ROOT, 5 ,100);
 
-		//test comment added in onInitialize
+		CompostingChanceRegistry.INSTANCE.add(ModBlocks.CAVE_ROOT, 0.5F);
+		FlammableBlockRegistry.getDefaultInstance().add(ModBlocks.CAVE_ROOT, 5, 100);
 	}
 }
