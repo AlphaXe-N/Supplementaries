@@ -261,7 +261,7 @@ public class TameableDragon extends TameableEntity {
     private static final Identifier AGE_ATTRIBUTE_MODIFIER_ID =
             Identifier.of(Supplementaries.MOD_ID, "age_scale_modifier");
 
-    private float getHealthFraction() {
+    public float getHealthFraction() {
         return getMaxHealth() <= 0.0F
                 ? 1.0F
                 : getHealth() / getMaxHealth();

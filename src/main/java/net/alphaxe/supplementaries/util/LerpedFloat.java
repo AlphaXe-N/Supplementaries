@@ -1,22 +1,27 @@
 
 package net.alphaxe.supplementaries.util;
 
+import net.minecraft.util.math.MathHelper;
+
 public class LerpedFloat {
 
     protected float current;
     protected float previous;
 
     public LerpedFloat() {
-        this(0.0F);
+        current = previous = 0.0F;
     }
 
     public LerpedFloat(float start) {
         current = previous = start;
     }
 
-    public float get(float partialTicks) {
-        float delta = Math.clamp(partialTicks, 0.0F, 1.0F);
-        return previous + (current - previous) * delta;
+    public float get(float x) {
+        return MathHelper.lerp(
+                MathHelper.clamp(x, 0.0F, 1.0F),
+                previous,
+                current
+        );
     }
 
     public float get() {
@@ -51,7 +56,7 @@ public class LerpedFloat {
         private final float max;
 
         public Clamped(float start, float min, float max) {
-            super(Math.clamp(start, min, max));
+            super(MathHelper.clamp(start, min, max));
 
             this.min = min;
             this.max = max;
@@ -63,13 +68,13 @@ public class LerpedFloat {
 
         @Override
         public void set(float value) {
-            super.set(Math.clamp(value, min, max));
+            super.set(MathHelper.clamp(value, min, max));
         }
 
         @Override
         public void add(float value) {
             super.add(value);
-            current = Math.clamp(current, min, max);
+            current = MathHelper.clamp(current, min, max);
         }
 
         public float getMin() {
