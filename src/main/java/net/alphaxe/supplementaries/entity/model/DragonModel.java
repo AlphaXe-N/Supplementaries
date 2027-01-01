@@ -507,7 +507,9 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 
     @Override
     public void setAngles(DragonRenderState state) {
-        // DragonAnimator will drive these model parts in the next port.
+        if (state.animator != null) {
+            state.animator.animate(this);
+        }
     }
 
     public record Properties(
