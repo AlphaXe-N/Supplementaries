@@ -5,6 +5,7 @@ import net.alphaxe.supplementaries.entity.dragon.TameableDragon;
 import net.alphaxe.supplementaries.entity.model.DragonModel;
 import net.alphaxe.supplementaries.util.CircularBuffer;
 import net.alphaxe.supplementaries.util.LerpedFloat;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.util.math.MathHelper;
 
 public class DragonAnimator {
@@ -264,32 +265,38 @@ public class DragonAnimator {
     }
 
     // The remaining animation methods are added in batch 2.
-    protected void animHeadAndNeck(DragonModel model) {
-        model.neck.setOrigin(0, 14, -8);
-        model.neck.setAngles(0, 0, 0);
 
+    protected void animHeadAndNeck(DragonModel model) {
         float health = dragon.getHealthFraction();
+
+        float neckX = 0;
+        float neckY = 14;
+        float neckZ = -8;
 
         for (int i = 0; i < model.neckProxy.length; i++) {
             float vertMulti = (i + 1) / (float) model.neckProxy.length;
 
-            float baseRotX = MathHelper.cos(i * 0.45F + animBase) * 0.15F;
-            baseRotX *= MathHelper.clampedLerp(0.2F, 1.0F, flutter);
-            baseRotX *= MathHelper.clampedLerp(1.0F, 0.2F, sit);
+            float baseRotX =
+                    MathHelper.cos(i * 0.45F + animBase) * 0.15F;
+
+            baseRotX *= MathHelper.clampedLerp(0.2F, 1, flutter);
+            baseRotX *= MathHelper.clampedLerp(1, 0.2F, sit);
 
             float ofsRotX =
                     MathHelper.sin(vertMulti * (float) Math.PI * 0.9F) * 0.75F;
 
-            model.neck.pitch = baseRotX;
-            model.neck.pitch *= terpSmoothStep(1.0F, 0.5F, walk);
-            model.neck.pitch += (1.0F - speed) * vertMulti;
-            model.neck.pitch -=
-                    MathHelper.clampedLerp(0, ofsRotX, ground * health);
+            float pitch = baseRotX;
+            pitch *= terpSmoothStep(1, 0.5F, walk);
+            pitch += (1 - speed) * vertMulti;
+            pitch -= MathHelper.clampedLerp(0, ofsRotX, ground * health);
 
-            model.neck.yaw =
-                    (float) Math.toRadians(lookYaw) * vertMulti * speed;
+            float yaw = (float) Math.toRadians(lookYaw) * vertMulti * speed;
 
-            float scale = MathHelper.clampedLerp(1.6F, 1.0F, vertMulti);
+            float scale = MathHelper.clampedLerp(1.6F, 1, vertMulti);
+
+            model.neck.setOrigin(neckX, neckY, neckZ);
+            model.neck.setAngles(pitch, yaw, 0);
+
             model.neck.xScale = scale;
             model.neck.yScale = scale;
             model.neck.zScale = 0.6F;
@@ -301,76 +308,67 @@ public class DragonAnimator {
             float neckSize =
                     DragonModel.NECK_SIZE * model.neck.zScale - 1.4F;
 
-            model.neck.originX -=
-                    MathHelper.sin(model.neck.yaw)
-                            * MathHelper.cos(model.neck.pitch) * neckSize;
-
-            model.neck.originY +=
-                    MathHelper.sin(model.neck.pitch) * neckSize;
-
-            model.neck.originZ -=
-                    MathHelper.cos(model.neck.yaw)
-                            * MathHelper.cos(model.neck.pitch) * neckSize;
+            neckX -= MathHelper.sin(yaw) * MathHelper.cos(pitch) * neckSize;
+            neckY += MathHelper.sin(pitch) * neckSize;
+            neckZ -= MathHelper.cos(yaw) * MathHelper.cos(pitch) * neckSize;
         }
 
-        model.head.pitch =
-                (float) Math.toRadians(lookPitch) + (1.0F - speed);
-
-        model.head.yaw = model.neck.yaw;
-        model.head.roll = model.neck.roll * 0.2F;
-
-        model.head.setOrigin(
-                model.neck.originX,
-                model.neck.originY,
-                model.neck.originZ
+        model.head.setOrigin(neckX, neckY, neckZ);
+        model.head.setAngles(
+                (float) Math.toRadians(lookPitch) + (1 - speed),
+                model.neck.yaw,
+                model.neck.roll * 0.2F
         );
 
-        model.jaw.pitch = jaw * 0.75F;
-        model.jaw.pitch +=
-                (1.0F - MathHelper.sin(animBase)) * 0.1F * flutter;
+        model.jaw.setAngles(
+                jaw * 0.75F +
+                        (1 - MathHelper.sin(animBase)) * 0.1F * flutter,
+                model.jaw.yaw,
+                model.jaw.roll
+        );
     }
 
+
+
     protected void animWings(DragonModel model) {
-        float animationSpeed = sit > 0.0F ? 0.6F : 1.0F;
+        float aSpeed = sit > 0 ? 0.6F : 1;
 
-        float a1 = animBase * animationSpeed * 0.35F;
-        float a2 = animBase * animationSpeed * 0.5F;
-        float a3 = animBase * animationSpeed * 0.75F;
+        float a1 = animBase * aSpeed * 0.35F;
+        float a2 = animBase * aSpeed * 0.5F;
+        float a3 = animBase * aSpeed * 0.75F;
 
-        if (ground < 1.0F) {
+        if (ground < 1) {
             // Fluttering
-            wingArmFlutter[0] =
-                    0.125F - MathHelper.cos(animBase) * 0.2F;
+            wingArmFlutter[0] = 0.125F - MathHelper.cos(animBase) * 0.2F;
             wingArmFlutter[1] = 0.25F;
             wingArmFlutter[2] =
                     (MathHelper.sin(animBase) + 0.125F) * 0.8F;
 
-            wingForearmFlutter[0] = 0.0F;
-            wingForearmFlutter[1] = -wingArmFlutter[1] * 2.0F;
+            wingForearmFlutter[0] = 0;
+            wingForearmFlutter[1] = -wingArmFlutter[1] * 2;
             wingForearmFlutter[2] =
-                    -(MathHelper.sin(animBase + 2.0F) + 0.5F) * 0.75F;
+                    -(MathHelper.sin(animBase + 2) + 0.5F) * 0.75F;
 
             // Gliding
             wingArmGlide[0] =
-                    -0.25F
-                            - MathHelper.cos(animBase * 2.0F)
-                            * MathHelper.cos(animBase * 1.5F) * 0.04F;
+                    -0.25F -
+                            MathHelper.cos(animBase * 2) *
+                                    MathHelper.cos(animBase * 1.5F) * 0.04F;
 
             wingArmGlide[1] = 0.25F;
             wingArmGlide[2] =
                     0.35F + MathHelper.sin(animBase) * 0.05F;
 
-            wingForearmGlide[0] = 0.0F;
-            wingForearmGlide[1] = -wingArmGlide[1] * 2.0F;
+            wingForearmGlide[0] = 0;
+            wingForearmGlide[1] = -wingArmGlide[1] * 2;
             wingForearmGlide[2] =
-                    -0.25F
-                            + (MathHelper.sin(animBase + 2.0F) + 0.5F)
-                            * 0.05F;
+                    -0.25F +
+                            (MathHelper.sin(animBase + 2) + 0.5F) * 0.05F;
         }
 
-        if (ground > 0.0F) {
+        if (ground > 0) {
             // Standing
-            wingArmGround[0] = 0.0F;
+            wingArmGround[0] = 0;
             wingArmGround[1] =
                     1.4F - MathHelper.sin(a1) * MathHelper.sin(a2) * 0.02F;
 
@@ -384,26 +382,16 @@ public class DragonAnimator {
             wingArmGround[2] +=
                     MathHelper.cos(moveTime * 0.5F) * 0.05F * walk;
 
-            wingForearmGround[0] = 0.0F;
-            wingForearmGround[1] = -wingArmGround[1] * 2.0F;
-            wingForearmGround[2] = 0.0F;
+            wingForearmGround[0] = 0;
+            wingForearmGround[1] = -wingArmGround[1] * 2;
+            wingForearmGround[2] = 0;
         }
 
         slerpArrays(wingArmGlide, wingArmFlutter, wingArm, flutter);
-        slerpArrays(
-                wingForearmGlide,
-                wingForearmFlutter,
-                wingForearm,
-                flutter
-        );
+        slerpArrays(wingForearmGlide, wingForearmFlutter, wingForearm, flutter);
 
         slerpArrays(wingArm, wingArmGround, wingArm, ground);
-        slerpArrays(
-                wingForearm,
-                wingForearmGround,
-                wingForearm,
-                ground
-        );
+        slerpArrays(wingForearm, wingForearmGround, wingForearm, ground);
 
         mirrorRotate(
                 model.wingArms[0],
@@ -424,138 +412,140 @@ public class DragonAnimator {
         float[] yFold = {2.7F, 2.8F, 2.9F, 3.0F};
         float[] yUnfold = {0.1F, 0.9F, 1.7F, 2.5F};
 
-        float rotX = 0.0F;
+        float rotX = 0;
         float rotYOfs = MathHelper.sin(a1) * MathHelper.sin(a2) * 0.03F;
-        float rotYMulti = 1.0F;
+        float rotYMulti = 1;
 
         for (int i = 0; i < model.wingFingers[0].length; i++) {
-            rotX += 0.005F;
-
             mirrorRotate(
                     model.wingFingers[0][i],
                     model.wingFingers[1][i],
-                    rotX,
+                    rotX += 0.005F,
                     terpSmoothStep(
                             yUnfold[i],
                             yFold[i] + rotYOfs * rotYMulti,
                             ground
                     ),
-                    0.0F
+                    0
             );
 
             rotYMulti -= 0.2F;
         }
     }
 
-    protected void animTail(DragonModel model) {
-        model.tail.setOrigin(0, 16, 62);
-        model.tail.setAngles(0, 0, 0);
 
-        float rotYStand = 0.0F;
-        float rotXAir = 0.0F;
-        float rotYAir = 0.0F;
+
+    protected void animTail(DragonModel model) {
+        float tailX = 0;
+        float tailY = 16;
+        float tailZ = 62;
+
+        float rotYStand = 0;
 
         for (int i = 0; i < model.tailProxy.length; i++) {
             float vertMulti = (i + 1) / (float) model.tailProxy.length;
 
-            float amp = 0.1F + i / (model.tailProxy.length * 2.0F);
+            float amp = 0.1F + i / (model.tailProxy.length * 2F);
 
             float rotXStand =
                     (i - model.tailProxy.length * 0.6F) * -amp * 0.4F;
 
-            rotXStand +=
-                    (MathHelper.sin(animBase * 0.2F)
-                            * MathHelper.sin(animBase * 0.37F)
-                            * 0.4F * amp - 0.1F) * (1.0F - sit);
+            rotXStand += (
+                    MathHelper.sin(animBase * 0.2F) *
+                            MathHelper.sin(animBase * 0.37F) *
+                            0.4F * amp - 0.1F
+            ) * (1 - sit);
 
             float rotXSit = rotXStand * 0.8F;
 
-            rotYStand =
-                    (rotYStand + MathHelper.sin(i * 0.45F + animBase * 0.5F))
-                            * amp * 0.4F;
+            rotYStand = (
+                    rotYStand +
+                            MathHelper.sin(i * 0.45F + animBase * 0.5F)
+            ) * amp * 0.4F;
 
             float rotYSit =
-                    MathHelper.sin(vertMulti * (float) Math.PI)
-                            * (float) Math.PI * 1.2F - 0.5F;
+                    MathHelper.sin(vertMulti * (float) Math.PI) *
+                            (float) Math.PI * 1.2F - 0.5F;
 
-            rotXAir -=
-                    MathHelper.sin(i * 0.45F + animBase)
-                            * 0.04F
-                            * MathHelper.clampedLerp(0.3F, 1.0F, flutter);
+            float rotXAir =
+                    -MathHelper.sin(i * 0.45F + animBase) *
+                            0.04F *
+                            MathHelper.clampedLerp(0.3F, 1, flutter);
 
-            model.tail.pitch =
-                    MathHelper.clampedLerp(rotXStand, rotXSit, sit);
+            float pitch = MathHelper.clampedLerp(
+                    rotXAir,
+                    MathHelper.clampedLerp(rotXStand, rotXSit, sit),
+                    ground
+            );
 
-            model.tail.yaw =
-                    MathHelper.clampedLerp(rotYStand, rotYSit, sit);
+            float yaw = MathHelper.clampedLerp(
+                    0,
+                    MathHelper.clampedLerp(rotYStand, rotYSit, sit),
+                    ground
+            );
 
-            model.tail.pitch =
-                    MathHelper.clampedLerp(rotXAir, model.tail.pitch, ground);
-
-            model.tail.yaw =
-                    MathHelper.clampedLerp(rotYAir, model.tail.yaw, ground);
-
-            float angleLimit = 160.0F * vertMulti;
+            float angleLimit = 160 * vertMulti;
 
             float yawOfs = MathHelper.clamp(
-                    yawTrail.get(partialTicks, 0, i + 1) * 2.0F,
+                    yawTrail.get(partialTicks, 0, i + 1) * 2,
                     -angleLimit,
                     angleLimit
             );
 
             float pitchOfs = MathHelper.clamp(
-                    pitchTrail.get(partialTicks, 0, i + 1) * 2.0F,
+                    pitchTrail.get(partialTicks, 0, i + 1) * 2,
                     -angleLimit,
                     angleLimit
             );
 
-            model.tail.pitch += (float) Math.toRadians(pitchOfs);
-            model.tail.pitch -= (1.0F - speed) * vertMulti * 2.0F;
-            model.tail.yaw += (float) Math.toRadians(180.0F - yawOfs);
+            pitch += (float) Math.toRadians(pitchOfs);
+            pitch -= (1 - speed) * vertMulti * 2;
 
-            if (model.tailHornRight != null
-                    && model.tailHornLeft != null) {
-                boolean atIndex =
-                        i > model.tailProxy.length - 7
-                                && i < model.tailProxy.length - 3;
+            yaw += (float) Math.toRadians(180 - yawOfs);
 
-                model.tailHornLeft.visible = atIndex;
-                model.tailHornRight.visible = atIndex;
-            }
+            model.tail.setOrigin(tailX, tailY, tailZ);
+            model.tail.setAngles(pitch, yaw, 0);
 
-            float scale =
-                    MathHelper.clampedLerp(1.5F, 0.3F, vertMulti);
+            float scale = MathHelper.clampedLerp(1.5F, 0.3F, vertMulti);
 
             model.tail.xScale = scale;
             model.tail.yScale = scale;
             model.tail.zScale = scale;
 
+            if (model.tailHornRight != null && model.tailHornLeft != null) {
+                boolean atIndex =
+                        i > model.tailProxy.length - 7 &&
+                                i < model.tailProxy.length - 3;
+
+                model.tailHornLeft.visible = atIndex;
+                model.tailHornRight.visible = atIndex;
+            }
+
             model.tailProxy[i].update();
 
-            float tailSize =
-                    DragonModel.TAIL_SIZE * model.tail.zScale - 0.7F;
+            float tailSize = DragonModel.TAIL_SIZE * model.tail.zScale - 0.7F;
 
-            model.tail.originY +=
-                    MathHelper.sin(model.tail.pitch) * tailSize;
+            tailY += MathHelper.sin(pitch) * tailSize;
 
-            model.tail.originZ -=
-                    MathHelper.cos(model.tail.yaw)
-                            * MathHelper.cos(model.tail.pitch) * tailSize;
+            tailZ -=
+                    MathHelper.cos(yaw) *
+                            MathHelper.cos(pitch) * tailSize;
 
-            model.tail.originX -=
-                    MathHelper.sin(model.tail.yaw)
-                            * MathHelper.cos(model.tail.pitch) * tailSize;
+            tailX -=
+                    MathHelper.sin(yaw) *
+                            MathHelper.cos(pitch) * tailSize;
         }
     }
 
+
+
     protected void animLegs(DragonModel model) {
-        if (ground < 1.0F) {
+        if (ground < 1) {
             float footAirOfs = cycleOfs * 0.1F;
             float footAirX = 0.75F + cycleOfs * 0.1F;
 
             xAirAll[0][0] = 1.3F + footAirOfs;
-            xAirAll[0][1] =
-                    -(0.7F * speed + 0.1F + footAirOfs);
+            xAirAll[0][1] = -(0.7F * speed + 0.1F + footAirOfs);
             xAirAll[0][2] = footAirX;
             xAirAll[0][3] = footAirX * 0.5F;
 
@@ -566,15 +556,15 @@ public class DragonAnimator {
         }
 
         for (int i = 0; i < model.legs.length; i++) {
-            var thigh = model.legs[i][0];
-            var crus = model.legs[i][1];
-            var foot = model.legs[i][2];
-            var toe = model.legs[i][3];
+            ModelPart thigh = model.legs[i][0];
+            ModelPart crus = model.legs[i][1];
+            ModelPart foot = model.legs[i][2];
+            ModelPart toe = model.legs[i][3];
 
             thigh.setOrigin(
                     thigh.originX,
                     thigh.originY,
-                    i % 2 == 0 ? 4.0F : 46.0F
+                    i % 2 == 0 ? 4 : 46
             );
 
             float[] xAir = xAirAll[i % 2];
@@ -586,10 +576,9 @@ public class DragonAnimator {
                     sit
             );
 
-            xGround[3] =
-                    -(xGround[0] + xGround[1] + xGround[2]);
+            xGround[3] = -(xGround[0] + xGround[1] + xGround[2]);
 
-            if (walk > 0.0F) {
+            if (walk > 0) {
                 splineArrays(
                         moveTime * 0.2F,
                         i > 1,
@@ -600,9 +589,9 @@ public class DragonAnimator {
                 );
 
                 xGroundWalk2[3] -=
-                        xGroundWalk2[0]
-                                + xGroundWalk2[1]
-                                + xGroundWalk2[2];
+                        xGroundWalk2[0] +
+                                xGroundWalk2[1] +
+                                xGroundWalk2[2];
 
                 slerpArrays(xGround, xGroundWalk2, xGround, walk);
             }
@@ -615,38 +604,50 @@ public class DragonAnimator {
                     sit
             );
 
-            yGround = terpSmoothStep(
-                    yGround,
-                    yGroundWalk[i % 2],
-                    walk
+            yGround = terpSmoothStep(yGround, yGroundWalk[i % 2], walk);
+
+            float thighYaw = terpSmoothStep(yAir, yGround, ground);
+
+            thigh.setAngles(
+                    terpSmoothStep(xAir[0], xGround[0], ground),
+                    i > 1 ? -thighYaw : thighYaw,
+                    thigh.roll
             );
 
-            thigh.yaw = terpSmoothStep(yAir, yGround, ground);
-            thigh.pitch = terpSmoothStep(xAir[0], xGround[0], ground);
-            crus.pitch = terpSmoothStep(xAir[1], xGround[1], ground);
-            foot.pitch = terpSmoothStep(xAir[2], xGround[2], ground);
-            toe.pitch = terpSmoothStep(xAir[3], xGround[3], ground);
+            crus.setAngles(
+                    terpSmoothStep(xAir[1], xGround[1], ground),
+                    crus.yaw,
+                    crus.roll
+            );
 
-            if (i > 1) {
-                thigh.yaw *= -1.0F;
-            }
+            foot.setAngles(
+                    terpSmoothStep(xAir[2], xGround[2], ground),
+                    foot.yaw,
+                    foot.roll
+            );
+
+            toe.setAngles(
+                    terpSmoothStep(xAir[3], xGround[3], ground),
+                    toe.yaw,
+                    toe.roll
+            );
         }
     }
 
-    private static void mirrorRotate(
-            net.minecraft.client.model.ModelPart right,
-            net.minecraft.client.model.ModelPart left,
-            float xRot,
-            float yRot,
-            float zRot
-    ) {
-        right.pitch = xRot;
-        right.yaw = yRot;
-        right.roll = zRot;
 
-        left.pitch = xRot;
-        left.yaw = -yRot;
-        left.roll = -zRot;
+
+
+
+
+    private static void mirrorRotate(
+            ModelPart rightLimb,
+            ModelPart leftLimb,
+            float pitch,
+            float yaw,
+            float roll
+    ) {
+        rightLimb.setAngles(pitch, yaw, roll);
+        leftLimb.setAngles(pitch, -yaw, -roll);
     }
 
     private static void slerpArrays(
@@ -657,16 +658,16 @@ public class DragonAnimator {
     ) {
         if (a.length != b.length || b.length != result.length) {
             throw new IllegalArgumentException(
-                    "Animation arrays must have equal lengths."
+                    "Animation arrays must have equal lengths"
             );
         }
 
-        if (x <= 0.0F) {
+        if (x <= 0) {
             System.arraycopy(a, 0, result, 0, a.length);
             return;
         }
 
-        if (x >= 1.0F) {
+        if (x >= 1) {
             System.arraycopy(b, 0, result, 0, b.length);
             return;
         }
@@ -715,15 +716,12 @@ public class DragonAnimator {
         int nspans = nknots - 3;
 
         if (nspans < 1) {
-            throw new IllegalArgumentException(
-                    "Spline has too few knots."
-            );
+            throw new IllegalArgumentException("Spline has too few knots");
         }
 
-        x = MathHelper.clamp(x, 0.0F, 0.9999F) * nspans;
+        x = MathHelper.clamp(x, 0, 0.9999F) * nspans;
 
         int span = (int) x;
-
         if (span >= nknots - 3) {
             span = nknots - 3;
         }
@@ -737,28 +735,28 @@ public class DragonAnimator {
             float knot3 = knots[span + 3][i];
 
             float c3 =
-                    CR[0][0] * knot0
-                            + CR[0][1] * knot1
-                            + CR[0][2] * knot2
-                            + CR[0][3] * knot3;
+                    CR[0][0] * knot0 +
+                            CR[0][1] * knot1 +
+                            CR[0][2] * knot2 +
+                            CR[0][3] * knot3;
 
             float c2 =
-                    CR[1][0] * knot0
-                            + CR[1][1] * knot1
-                            + CR[1][2] * knot2
-                            + CR[1][3] * knot3;
+                    CR[1][0] * knot0 +
+                            CR[1][1] * knot1 +
+                            CR[1][2] * knot2 +
+                            CR[1][3] * knot3;
 
             float c1 =
-                    CR[2][0] * knot0
-                            + CR[2][1] * knot1
-                            + CR[2][2] * knot2
-                            + CR[2][3] * knot3;
+                    CR[2][0] * knot0 +
+                            CR[2][1] * knot1 +
+                            CR[2][2] * knot2 +
+                            CR[2][3] * knot3;
 
             float c0 =
-                    CR[3][0] * knot0
-                            + CR[3][1] * knot1
-                            + CR[3][2] * knot2
-                            + CR[3][3] * knot3;
+                    CR[3][0] * knot0 +
+                            CR[3][1] * knot1 +
+                            CR[3][2] * knot2 +
+                            CR[3][3] * knot3;
 
             result[i] = ((c3 * x + c2) * x + c1) * x + c0;
         }
