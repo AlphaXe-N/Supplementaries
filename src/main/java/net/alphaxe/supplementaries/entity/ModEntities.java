@@ -1,4 +1,3 @@
-
 package net.alphaxe.supplementaries.entity;
 
 import net.alphaxe.supplementaries.Supplementaries;
@@ -6,10 +5,12 @@ import net.alphaxe.supplementaries.entity.custom.GlassItemFrameEntity;
 import net.alphaxe.supplementaries.entity.custom.GlowGlassItemFrameEntity;
 import net.alphaxe.supplementaries.entity.custom.ToretoiseEntity;
 import net.alphaxe.supplementaries.entity.dragon.TameableDragon;
+
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
+
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
@@ -21,21 +22,6 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.BiomeKeys;
 
 public class ModEntities {
-
-    public static final EntityType<TameableDragon> TAMEABLE_DRAGON =
-            register(
-                    "tameable_dragon",
-                    EntityType.Builder.<TameableDragon>create(
-                                    TameableDragon::new,
-                                    SpawnGroup.CREATURE
-                            )
-                            .dimensions(
-                                    TameableDragon.BASE_WIDTH,
-                                    TameableDragon.BASE_HEIGHT
-                            )
-                            .maxTrackingRange(10)
-                            .trackingTickInterval(3)
-            );
 
     public static final EntityType<GlassItemFrameEntity> GLASS_ITEM_FRAME =
             register("glass_item_frame",
@@ -79,6 +65,21 @@ public class ModEntities {
                             .maxTrackingRange(10)
             );
 
+    // Dragon
+    public static final EntityType<TameableDragon> TAMEABLE_DRAGON =
+            register("tameable_dragon",
+                    EntityType.Builder.<TameableDragon>create(
+                                    TameableDragon::new,
+                                    SpawnGroup.CREATURE
+                            )
+                            .dimensions(
+                                    TameableDragon.BASE_WIDTH,
+                                    TameableDragon.BASE_HEIGHT
+                            )
+                            .maxTrackingRange(10)
+                            .trackingTickInterval(3)
+            );
+
     private static <T extends net.minecraft.entity.Entity> EntityType<T> register(
             String name,
             EntityType.Builder<T> builder
@@ -96,15 +97,21 @@ public class ModEntities {
     }
 
     public static void registerModEntities() {
-        Supplementaries.LOGGER.info("Registering Mod Entities for " + Supplementaries.MOD_ID);
+        Supplementaries.LOGGER.info(
+                "Registering Mod Entities for " + Supplementaries.MOD_ID
+        );
 
         FabricDefaultAttributeRegistry.register(
                 TORETOISE,
                 ToretoiseEntity.createToretoiseAttributes()
         );
 
+        FabricDefaultAttributeRegistry.register(
+                TAMEABLE_DRAGON,
+                TameableDragon.createAttributes()
+        );
+
         // Quark-style natural spawning: Overworld, groups of 2–4.
-// General Overworld spawning
         BiomeModifications.addSpawn(
                 BiomeSelectors.foundInOverworld(),
                 SpawnGroup.MONSTER,
@@ -114,7 +121,7 @@ public class ModEntities {
                 2
         );
 
-// Increased spawning in lush and dripstone caves
+        // Increased spawning in lush and dripstone caves.
         BiomeModifications.addSpawn(
                 BiomeSelectors.includeByKey(
                         BiomeKeys.LUSH_CAVES,
@@ -126,11 +133,5 @@ public class ModEntities {
                 1,
                 2
         );
-
-        FabricDefaultAttributeRegistry.register(
-                TAMEABLE_DRAGON,
-                TameableDragon.createAttributes()
-        );
-
     }
 }
