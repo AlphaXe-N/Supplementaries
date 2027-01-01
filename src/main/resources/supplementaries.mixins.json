@@ -22,7 +22,6 @@
 		"EnchantmentMixin"
 	],
 	"client": [
-		"ModelPartMixin",
 		"AnvilScreenMixin",
 		"EnchantmentScreenMixin",
 		"CreativeAccessoryBeltCursorMixin",
