@@ -4,6 +4,7 @@ package net.alphaxe.supplementaries;
 import net.alphaxe.supplementaries.block.ModBlocks;
 import net.alphaxe.supplementaries.block.entity.ModBlockEntities;
 import net.alphaxe.supplementaries.block.entity.renderer.custom.EnchantedBookshelfBlockEntityRenderer;
+import net.alphaxe.supplementaries.client.DragonAnimatorManager;
 import net.alphaxe.supplementaries.entity.ModEntities;
 import net.alphaxe.supplementaries.entity.ModModelLayers;
 import net.alphaxe.supplementaries.entity.renderer.custom.GlassItemFrameRenderer;
@@ -24,6 +25,7 @@ import net.minecraft.client.render.entity.EntityRendererFactories;
 public class SupplementariesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        DragonAnimatorManager.register();
         DecorativeArmorClientNetworking.register();
 
         BlockEntityRendererFactories.register(

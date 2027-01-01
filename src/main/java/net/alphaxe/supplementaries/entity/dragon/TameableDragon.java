@@ -6,6 +6,7 @@ import net.alphaxe.supplementaries.entity.dragon.abilities.Ability;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonBreedGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonFollowOwnerGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonMoveController;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -67,7 +68,10 @@ public class TameableDragon extends TameableEntity {
             );
 
     static {
-        TrackedDataHandlerRegistry.register(DRAGON_BREED_HANDLER);
+        FabricTrackedDataRegistry.register(
+                Identifier.of(Supplementaries.MOD_ID, "dragon_breed"),
+                DRAGON_BREED_HANDLER
+        );
     }
 
     private static final TrackedData<Optional<RegistryEntry<DragonBreed>>> DATA_BREED =

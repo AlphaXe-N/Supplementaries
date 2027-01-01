@@ -504,13 +504,14 @@ public class DragonModel extends EntityModel<DragonRenderState> {
             return null;
         }
     }
-
+    
     @Override
     public void setAngles(DragonRenderState state) {
         if (state.animator != null) {
             state.animator.animate(this);
         }
     }
+
 
     public record Properties(
             boolean middleTailScales,

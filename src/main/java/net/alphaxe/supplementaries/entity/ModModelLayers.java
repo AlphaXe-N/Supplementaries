@@ -1,6 +1,8 @@
+
 package net.alphaxe.supplementaries.entity;
 
 import net.alphaxe.supplementaries.Supplementaries;
+import net.alphaxe.supplementaries.entity.model.DragonModel;
 import net.alphaxe.supplementaries.entity.model.ToretoiseModel;
 
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -16,10 +18,24 @@ public class ModModelLayers {
                     "main"
             );
 
+    public static final EntityModelLayer DRAGON =
+            new EntityModelLayer(
+                    Identifier.of(Supplementaries.MOD_ID, "dragon"),
+                    "main"
+            );
+
     public static void registerModelLayers() {
+
         EntityModelLayerRegistry.registerModelLayer(
                 TORETOISE,
                 ToretoiseModel::getTexturedModelData
+        );
+
+        EntityModelLayerRegistry.registerModelLayer(
+                DRAGON,
+                () -> DragonModel.getTexturedModelData(
+                        DragonModel.Properties.STANDARD
+                )
         );
     }
 }
