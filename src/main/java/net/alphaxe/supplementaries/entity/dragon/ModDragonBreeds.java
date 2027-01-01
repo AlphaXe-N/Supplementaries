@@ -1,3 +1,4 @@
+
 package net.alphaxe.supplementaries.entity.dragon;
 
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
@@ -9,7 +10,7 @@ public final class ModDragonBreeds {
     public static void register() {
         DynamicRegistries.registerSynced(
                 DragonBreed.REGISTRY_KEY,
-                DragonBreed.CODEC,
+                DragonBreed.DIRECT_CODEC,
                 DragonBreed.NETWORK_CODEC
         );
     }

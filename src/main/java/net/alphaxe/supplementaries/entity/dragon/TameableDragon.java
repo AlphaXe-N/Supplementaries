@@ -4,6 +4,7 @@ package net.alphaxe.supplementaries.entity.dragon;
 import net.alphaxe.supplementaries.Supplementaries;
 import net.alphaxe.supplementaries.entity.dragon.abilities.Ability;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonBreedGoal;
+import net.alphaxe.supplementaries.entity.dragon.ai.DragonFollowOwnerGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonMoveController;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -291,11 +292,8 @@ public class TameableDragon extends TameableEntity {
         goalSelector.add(2, new SitGoal(this));
         goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
 
-        goalSelector.add(5, new DragonFollowOwnerGoal(
-                this, 1.0F, 10.0F, 3.5F, 32.0F
-        ));
+        goalSelector.add(5, new DragonFollowOwnerGoal(this, 1.0D, 8.0F, 3.0F, 12.0F));
         goalSelector.add(5, new DragonBreedGoal(this));
-
         goalSelector.add(6, new WanderAroundFarGoal(this, 0.85F));
         goalSelector.add(7, new LookAtEntityGoal(
                 this, LivingEntity.class, 16.0F

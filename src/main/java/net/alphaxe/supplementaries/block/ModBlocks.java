@@ -4,6 +4,7 @@ import net.alphaxe.supplementaries.Supplementaries;
 import net.alphaxe.supplementaries.block.custom.CaveRootBlock;
 import net.alphaxe.supplementaries.block.custom.ChandelierBlock;
 import net.alphaxe.supplementaries.block.custom.EnchantedBookshelfBlock;
+import net.alphaxe.supplementaries.block.dragon.HatchableEggBlock;
 import net.minecraft.block.*;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.block.piston.PistonBehavior;
@@ -21,6 +22,17 @@ import java.util.function.Function;
 
 public class ModBlocks {
 
+    public static final Block HATCHABLE_EGG = registerBlock(
+            "hatchable_egg",
+            properties -> new HatchableEggBlock(
+                    AbstractBlock.Settings.create()
+                            .mapColor(MapColor.BLACK)
+                            .strength(0.0F, 9.0F)
+                            .luminance(state -> 1)
+                            .nonOpaque()
+                            .ticksRandomly()
+            )
+    );
 
     public static final Block GLASS_DOOR = registerBlock("glass_door",
             properties -> new DoorBlock(ModBlockSetType.GLASS, properties
