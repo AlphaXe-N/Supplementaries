@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_ink_sac",
+    "supplementaries:glass_item_frame"
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:glow_glass_item_frame"
+  }
+}

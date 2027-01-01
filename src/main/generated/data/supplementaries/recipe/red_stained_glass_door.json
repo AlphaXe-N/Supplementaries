@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "stained_glass_door_dyeing",
+  "ingredients": [
+    "supplementaries:glass_door",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:red_stained_glass_door"
+  }
+}

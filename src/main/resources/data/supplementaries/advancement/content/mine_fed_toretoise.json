@@ -1,0 +1,23 @@
+{
+  "parent": "supplementaries:content/mine_toretoise",
+  "criteria": {
+    "mine_fed_toretoise": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:glow_berries"
+    },
+    "title": {
+      "translate": "advancements.supplementaries.mine_fed_toretoise.title"
+    },
+    "description": {
+      "translate": "advancements.supplementaries.mine_fed_toretoise.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

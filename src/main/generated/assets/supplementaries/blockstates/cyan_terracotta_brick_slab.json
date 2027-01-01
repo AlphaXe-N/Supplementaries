@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "supplementaries:block/cyan_terracotta_brick_slab"
+    },
+    "type=double": {
+      "model": "supplementaries:block/cyan_terracotta_bricks"
+    },
+    "type=top": {
+      "model": "supplementaries:block/cyan_terracotta_brick_slab_top"
+    }
+  }
+}

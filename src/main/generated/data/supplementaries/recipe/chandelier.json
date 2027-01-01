@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:stick",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "ATA",
+    "TAT",
+    "ATA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:chandelier"
+  }
+}

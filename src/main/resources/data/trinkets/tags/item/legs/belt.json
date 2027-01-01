@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:totem_of_undying",
+    "supplementaries:totem_of_void_undying"
+  ]
+}

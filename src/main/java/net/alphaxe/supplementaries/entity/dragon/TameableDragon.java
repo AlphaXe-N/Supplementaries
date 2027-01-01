@@ -1,0 +1,470 @@
+
+package net.alphaxe.supplementaries.entity.dragon;
+
+import net.alphaxe.supplementaries.Supplementaries;
+import net.alphaxe.supplementaries.entity.dragon.abilities.Ability;
+import net.alphaxe.supplementaries.entity.dragon.ai.DragonBreedGoal;
+import net.alphaxe.supplementaries.entity.dragon.ai.DragonMoveController;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.*;
+import net.minecraft.entity.ai.pathing.BirdNavigation;
+import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandler;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class TameableDragon extends TameableEntity {
+
+    // =========================================================
+    // BASE ATTRIBUTES
+    // =========================================================
+
+    public static final double BASE_SPEED_GROUND = 0.3;
+    public static final double BASE_SPEED_FLYING = 0.32;
+    public static final double BASE_DAMAGE = 8;
+    public static final double BASE_HEALTH = 60;
+    public static final double BASE_FOLLOW_RANGE = 16;
+    public static final double BASE_KB_RESISTANCE = 1;
+
+    public static final int BASE_REPRO_LIMIT = 2;
+
+    public static final float BASE_SIZE_MODIFIER = 1.0F;
+
+    // =========================================================
+    // OTHER CONSTANTS
+    // =========================================================
+
+    private static final TrackedDataHandler<Optional<RegistryEntry<DragonBreed>>>
+            DRAGON_BREED_HANDLER =
+            TrackedDataHandler.create(
+                    PacketCodecs.registryEntry(DragonBreed.REGISTRY_KEY)
+                            .collect(PacketCodecs::optional)
+            );
+
+    static {
+        TrackedDataHandlerRegistry.register(DRAGON_BREED_HANDLER);
+    }
+
+    private static final TrackedData<Optional<RegistryEntry<DragonBreed>>> DATA_BREED =
+            DataTracker.registerData(
+                    TameableDragon.class,
+                    DRAGON_BREED_HANDLER
+            );
+
+    public static final int GROUND_CLEARANCE_THRESHOLD = 3;
+
+    public static final String NBT_BREED = "Breed";
+
+    private static final String NBT_SADDLED = "Saddle";
+    private static final String NBT_REPRO_COUNT = "ReproCount";
+    // =========================================================
+    // ENTITY STATE
+    // =========================================================
+
+    private final List<Ability> abilities = new ArrayList<>();
+
+    private int reproductionCount;
+
+
+    private boolean flying;
+    private boolean nearGround;
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+
+    private final MobNavigation groundNavigation;
+    private final BirdNavigation flyingNavigation;
+
+    // =========================================================
+    // CONSTRUCTOR
+    // =========================================================
+
+    private void updateAgeProperties() {
+        setBreedingAge(dataTracker.get(DATA_AGE));
+
+        updateAgeProgress();
+        calculateDimensions();
+        getAttributeInstance(EntityAttributes.STEP_HEIGHT)
+                .setBaseValue(Math.max(2.0F * getAgeProgress(), 1.0F));
+
+        if (!getEntityWorld().isClient()) {
+            float healthFraction = getHealthFraction();
+
+            double modifierValue =
+                    -(1.0D - Math.max(getAgeProgress(), 0.1F));
+
+            EntityAttributeModifier modifier =
+                    new EntityAttributeModifier(
+                            AGE_ATTRIBUTE_MODIFIER_ID,
+                            modifierValue,
+                            EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                    );
+
+            getAttributeInstance(EntityAttributes.MAX_HEALTH)
+                    .overwritePersistentModifier(modifier);
+
+            getAttributeInstance(EntityAttributes.ATTACK_DAMAGE)
+                    .updateModifier(modifier);
+
+            setHealth(healthFraction * getMaxHealth());
+        }
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack stack) {
+        DragonBreed breed = getBreed();
+
+        return breed != null && stack.isIn(breed.breedingItems());
+    }
+
+    @Override
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+
+        if (getBreedHolder() != null) {
+            view.putString(NBT_BREED, getBreedHolder().getIdAsString());
+
+            for (Ability ability : getAbilities()) {
+                ability.write(this, view);
+            }
+        }
+
+        view.putBoolean(NBT_SADDLED, isSaddled());
+        view.putInt(NBT_REPRO_COUNT, reproductionCount);
+    }
+
+    @Override
+    protected void readCustomData(ReadView view) {
+        String breedId = view.getString(NBT_BREED, "");
+
+        RegistryEntry<DragonBreed> breed = DragonBreed.parse(
+                breedId,
+                getEntityWorld().getRegistryManager()
+        );
+
+        if (breed == null) {
+            breed = DragonBreed.getRandom(
+                    getEntityWorld().getRegistryManager(),
+                    getRandom()
+            );
+        }
+
+        setBreed(breed);
+
+        super.readCustomData(view);
+
+        setSaddled(view.getBoolean(NBT_SADDLED, false));
+
+        reproductionCount = view.getInt(NBT_REPRO_COUNT, 0);
+
+        for (Ability ability : getAbilities()) {
+            ability.read(this, view);
+        }
+
+        dataTracker.set(DATA_AGE, getBreedingAge());
+    }
+
+
+    public float getAgeScale() {
+        float breedModifier = getBreed() == null
+                ? 1.0F
+                : getBreed().sizeModifier();
+
+        return (0.33F + (0.67F * getAgeProgress()))
+                * breedModifier;
+    }
+
+
+    public List<Ability> getAbilities() {
+        return abilities;
+    }
+
+
+    public void setBreed(RegistryEntry<DragonBreed> breed) {
+        if (getBreedHolder() != null) {
+            throw new IllegalStateException(
+                    "Trying to set breed of a dragon that already has one!"
+            );
+        }
+
+        dataTracker.set(DATA_BREED, Optional.of(breed));
+    }
+
+    @Nullable
+    public RegistryEntry<DragonBreed> getBreedHolder() {
+        return dataTracker.get(DATA_BREED).orElse(null);
+    }
+
+    @Nullable
+    public DragonBreed getBreed() {
+        RegistryEntry<DragonBreed> holder = getBreedHolder();
+        return holder == null ? null : holder.value();
+    }
+
+
+
+
+    @Override
+    protected EntityDimensions getBaseDimensions(EntityPose pose) {
+        return isInSittingPose()
+                ? SITTING_DIMENSIONS.scaled(getAgeScale(), getAgeScale())
+                : super.getBaseDimensions(pose);
+    }
+
+    public static final float BASE_WIDTH = 2.75F;
+    public static final float BASE_HEIGHT = 2.75F;
+
+    private static final EntityDimensions SITTING_DIMENSIONS =
+            EntityDimensions.changing(BASE_WIDTH, 2.15F)
+                    .withEyeHeight(2.58F);
+
+    private static final TrackedData<Boolean> DATA_SADDLED =
+            DataTracker.registerData(
+                    TameableDragon.class,
+                    TrackedDataHandlerRegistry.BOOLEAN
+            );
+
+    private static final TrackedData<Integer> DATA_AGE =
+            DataTracker.registerData(
+                    TameableDragon.class,
+                    TrackedDataHandlerRegistry.INTEGER
+            );
+
+    public static final int BASE_GROWTH_TIME = 72000;
+    public static final int AGE_UPDATE_INTERVAL = 100;
+    private static final Identifier AGE_ATTRIBUTE_MODIFIER_ID =
+            Identifier.of(Supplementaries.MOD_ID, "age_scale_modifier");
+
+    private float getHealthFraction() {
+        return getMaxHealth() <= 0.0F
+                ? 1.0F
+                : getHealth() / getMaxHealth();
+    }
+
+    private float ageProgress = 1.0F;
+
+    public void updateAgeProgress() {
+        float growthTime = -BASE_GROWTH_TIME;
+
+        if (getBreed() != null) {
+            growthTime = -getBreed().growthTime();
+        }
+
+        float minimumAge = Math.min(getBreedingAge(), 0);
+
+        ageProgress = 1.0F - (minimumAge / growthTime);
+    }
+
+    public float getAgeProgress() {
+        return ageProgress;
+    }
+
+
+    @Override
+    protected void initGoals() {
+        goalSelector.add(1, new SwimGoal(this));
+        goalSelector.add(2, new SitGoal(this));
+        goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
+
+        goalSelector.add(5, new DragonFollowOwnerGoal(
+                this, 1.0F, 10.0F, 3.5F, 32.0F
+        ));
+        goalSelector.add(5, new DragonBreedGoal(this));
+
+        goalSelector.add(6, new WanderAroundFarGoal(this, 0.85F));
+        goalSelector.add(7, new LookAtEntityGoal(
+                this, LivingEntity.class, 16.0F
+        ));
+        goalSelector.add(8, new LookAroundGoal(this));
+
+        targetSelector.add(0, new TrackOwnerAttackerGoal(this));
+        targetSelector.add(1, new AttackWithOwnerGoal(this));
+        targetSelector.add(2, new RevengeGoal(this));
+
+        targetSelector.add(3, new UntamedActiveTargetGoal<>(
+                this,
+                AnimalEntity.class,
+                false,
+                (target, serverWorld) ->
+                        !(target instanceof TameableDragon)
+        ));
+    }
+
+    public boolean isHatchling() {
+        return getAgeProgress() < 0.5F;
+    }
+
+    public boolean isJuvenile() {
+        return getAgeProgress() >= 0.5F
+                && getAgeProgress() < 1.0F;
+    }
+
+    public boolean isAdult() {
+        return getAgeProgress() >= 1.0F;
+    }
+
+    public void spawnChildFromBreeding(ServerWorld world, AnimalEntity mate) {
+        if (!(mate instanceof TameableDragon dragonMate)) {
+            return;
+        }
+
+        // Offspring egg placement and breed inheritance go here.
+    }
+
+    @Override
+    public boolean isBaby() {
+        return !isAdult();
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        int growthTime = getBreed() == null
+                ? BASE_GROWTH_TIME
+                : getBreed().growthTime();
+
+        setBreedingAge(baby ? -growthTime : 0);
+        dataTracker.set(DATA_AGE, getBreedingAge());
+    }
+
+    @Override
+    public void growUp(int age, boolean overGrow) {
+        super.growUp(age, overGrow);
+
+        dataTracker.set(DATA_AGE, getBreedingAge());
+    }
+
+
+    public boolean isAdultDragon() {
+        return getAgeProgress() >= 1.0F;
+    }
+
+
+    public boolean isSaddled() {
+        return dataTracker.get(DATA_SADDLED);
+    }
+
+    public void setSaddled(boolean saddled) {
+        dataTracker.set(DATA_SADDLED, saddled);
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+
+        builder.add(DATA_BREED, Optional.empty());
+        builder.add(DATA_SADDLED, false);
+        builder.add(DATA_AGE, 0);
+    }
+    
+    public int getSyncedAge() {
+        return dataTracker.get(DATA_AGE);
+    }
+
+    private void setSyncedAge(int age) {
+        dataTracker.set(DATA_AGE, age);
+    }
+
+    @Override
+    @Nullable
+    public PassiveEntity createChild(ServerWorld world, PassiveEntity mate) {
+        // Dragons reproduce by laying an egg, handled by DragonBreedGoal.
+        return null;
+    }
+
+    public TameableDragon(
+            EntityType<? extends TameableDragon> type,
+            World world
+    ) {
+        super(type, world);
+
+        this.moveControl = new DragonMoveController(this);
+
+        this.flyingNavigation = new BirdNavigation(this, world);
+        this.groundNavigation = new MobNavigation(this, world);
+
+        this.flyingNavigation.setCanSwim(true);
+        this.groundNavigation.setCanSwim(true);
+
+        this.navigation = groundNavigation;
+    }
+
+    // =========================================================
+    // ATTRIBUTES
+    // =========================================================
+
+    public static DefaultAttributeContainer.Builder createAttributes() {
+        return MobEntity.createMobAttributes()
+                .add(EntityAttributes.MOVEMENT_SPEED, BASE_SPEED_GROUND)
+                .add(EntityAttributes.MAX_HEALTH, BASE_HEALTH)
+                .add(EntityAttributes.FOLLOW_RANGE, BASE_FOLLOW_RANGE)
+                .add(EntityAttributes.KNOCKBACK_RESISTANCE, BASE_KB_RESISTANCE)
+                .add(EntityAttributes.ATTACK_DAMAGE, BASE_DAMAGE)
+                .add(EntityAttributes.FLYING_SPEED, BASE_SPEED_FLYING);
+    }
+
+    // =========================================================
+    // BASIC STATE ACCESSORS
+    // =========================================================
+
+
+    public boolean isFlying() {
+        return flying;
+    }
+
+    public void setFlying(boolean flying) {
+        this.flying = flying;
+    }
+
+    public boolean isNearGround() {
+        return nearGround;
+    }
+
+    public void setNearGround(boolean nearGround) {
+        this.nearGround = nearGround;
+    }
+
+    public int getReproductionCount() {
+        return reproductionCount;
+    }
+
+    public void addReproCount() {
+        reproductionCount++;
+    }
+
+    // =========================================================
+    // NAVIGATION SWITCHING
+    // =========================================================
+
+    public void setNavigation(boolean flying) {
+        this.navigation = flying
+                ? flyingNavigation
+                : groundNavigation;
+    }
+
+
+}

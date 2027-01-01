@@ -1,0 +1,9 @@
+{
+  "parent": "supplementaries:block/parent_glass_door_bottom_left",
+  "textures": {
+    "bottom": "supplementaries:block/yellow_stained_glass_door_bottom",
+    "down": "supplementaries:block/yellow_stained_glass_door_down",
+    "particle": "supplementaries:block/yellow_stained_glass_door_bottom",
+    "side": "supplementaries:block/yellow_stained_glass_door_bottom_side"
+  }
+}

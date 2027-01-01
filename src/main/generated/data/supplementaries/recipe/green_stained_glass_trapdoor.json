@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "stained_glass_trapdoor_dyeing",
+  "ingredients": [
+    "supplementaries:glass_trapdoor",
+    "minecraft:green_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:green_stained_glass_trapdoor"
+  }
+}

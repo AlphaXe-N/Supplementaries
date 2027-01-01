@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"accessWidener": "supplementaries.accesswidener",
+	"id": "supplementaries",
+	"version": "${version}",
+	"name": "Void Of Saga",
+	"description": "Better Gameplay And More To Explore!",
+	"authors": [
+		"AlphaXe!"
+	],
+	"contact": {
+	},
+	"license": "MIT",
+	"icon": "assets/supplementaries/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.alphaxe.supplementaries.Supplementaries"
+		],
+		"client": [
+			"net.alphaxe.supplementaries.SupplementariesClient"
+		],
+		"fabric-datagen": [
+			"net.alphaxe.supplementaries.SupplementariesDataGenerator"
+		]
+	},
+	"mixins": [
+		"supplementaries.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.10",
+		"minecraft": "~1.21",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"trinkets": "*"
+	}
+}

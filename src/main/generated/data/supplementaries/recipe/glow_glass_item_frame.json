@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glow_ink_sac",
+    "T": "minecraft:glass_pane"
+  },
+  "pattern": [
+    " T ",
+    "TGT",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:glow_glass_item_frame"
+  }
+}

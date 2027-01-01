@@ -1,0 +1,10 @@
+// 1.21.11	-999999999-01-01T00:00:00	Void Of Saga/Tags for minecraft:block
+90770aae9b134a686cfffcaa705a4cbe10bf9def data/minecraft/tags/block/doors.json
+24c141a9e8468d7aa395e4fcf706561c234ef2b8 data/minecraft/tags/block/mangrove_roots_can_grow_through.json
+dc69d3d3f2b32e9f439cc424ed0a010d5fcf91c6 data/minecraft/tags/block/mineable/axe.json
+a2b8ac52720290a651c353ce1e730b058ef66975 data/minecraft/tags/block/mineable/pickaxe.json
+24c141a9e8468d7aa395e4fcf706561c234ef2b8 data/minecraft/tags/block/replaceable_by_trees.json
+1565339c631c938ee22c096cda320b7352faf84e data/minecraft/tags/block/slabs.json
+690a1d26f905ab8446f39fa9396a0f1d2119f6c4 data/minecraft/tags/block/stairs.json
+24c141a9e8468d7aa395e4fcf706561c234ef2b8 data/minecraft/tags/block/sword_efficient.json
+5306360d113cfc25992824e7fa13ed1dd81ac6d2 data/minecraft/tags/block/trapdoors.json

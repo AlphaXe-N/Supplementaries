@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "supplementaries:block/cyan_terracotta_bricks",
+    "side": "supplementaries:block/cyan_terracotta_bricks",
+    "top": "supplementaries:block/cyan_terracotta_bricks"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "supplementaries:item/coal_toretoise_spawn_egg"
+  }
+}

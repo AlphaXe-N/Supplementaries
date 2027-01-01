@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": "minecraft:blaze_rod",
+    "B": "minecraft:nether_bricks",
+    "C": "minecraft:ghast_tear",
+    "S": "minecraft:bookshelf"
+  },
+  "pattern": [
+    "BBB",
+    "ASC",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:fireshelf"
+  }
+}

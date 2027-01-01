@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "stained_trapdoor",
+  "key": {
+    "#": "minecraft:magenta_stained_glass_pane"
+  },
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 2,
+    "id": "supplementaries:magenta_stained_glass_trapdoor"
+  }
+}

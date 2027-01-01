@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_infused_fireshelf": {
+      "conditions": {
+        "items": [
+          {
+            "items": "supplementaries:infused_fireshelf"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "supplementaries:glowing_infused_fireshelf"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_infused_fireshelf"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "supplementaries:glowing_infused_fireshelf"
+    ]
+  }
+}

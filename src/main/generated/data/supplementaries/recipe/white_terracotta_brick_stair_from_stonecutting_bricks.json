@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "supplementaries:white_terracotta_bricks",
+  "result": {
+    "count": 1,
+    "id": "supplementaries:white_terracotta_brick_stair"
+  }
+}

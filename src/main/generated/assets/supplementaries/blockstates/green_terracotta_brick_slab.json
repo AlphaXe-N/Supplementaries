@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "supplementaries:block/green_terracotta_brick_slab"
+    },
+    "type=double": {
+      "model": "supplementaries:block/green_terracotta_bricks"
+    },
+    "type=top": {
+      "model": "supplementaries:block/green_terracotta_brick_slab_top"
+    }
+  }
+}

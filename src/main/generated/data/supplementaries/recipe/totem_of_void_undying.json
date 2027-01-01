@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:chorus_fruit",
+    "E": "minecraft:emerald",
+    "M": "minecraft:totem_of_undying",
+    "T": "minecraft:ender_eye"
+  },
+  "pattern": [
+    "ATA",
+    "EME",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "supplementaries:totem_of_void_undying"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "supplementaries:block/chiseled_green_terracotta_bricks_bottom",
+    "side": "supplementaries:block/chiseled_green_terracotta_bricks_side",
+    "top": "supplementaries:block/chiseled_green_terracotta_bricks_top"
+  }
+}

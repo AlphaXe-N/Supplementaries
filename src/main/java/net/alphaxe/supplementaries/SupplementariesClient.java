@@ -1,0 +1,95 @@
+package net.alphaxe.supplementaries;
+
+
+import net.alphaxe.supplementaries.block.ModBlocks;
+import net.alphaxe.supplementaries.block.entity.ModBlockEntities;
+import net.alphaxe.supplementaries.block.entity.renderer.custom.EnchantedBookshelfBlockEntityRenderer;
+import net.alphaxe.supplementaries.entity.ModEntities;
+import net.alphaxe.supplementaries.entity.ModModelLayers;
+import net.alphaxe.supplementaries.entity.renderer.custom.GlassItemFrameRenderer;
+import net.alphaxe.supplementaries.entity.renderer.custom.ToretoiseRenderer;
+import net.alphaxe.supplementaries.network.DecorativeArmorClientNetworking;
+import net.alphaxe.supplementaries.network.TotemEffectPacket;
+import net.alphaxe.supplementaries.particle.ModParticles;
+import net.alphaxe.supplementaries.particle.VoidTotemParticle;
+import net.alphaxe.supplementaries.util.ModUtils;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.minecraft.client.render.BlockRenderLayer;
+import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.client.render.entity.EntityRendererFactories;
+
+public class SupplementariesClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        DecorativeArmorClientNetworking.register();
+
+        BlockEntityRendererFactories.register(
+                ModBlockEntities.ENCHANTED_BOOKSHELF,
+                EnchantedBookshelfBlockEntityRenderer::new
+        );
+        EntityRendererFactories.register(
+                ModEntities.TORETOISE,
+                ToretoiseRenderer::new
+        );
+        ClientPlayNetworking.registerGlobalReceiver(
+                TotemEffectPacket.ID,
+                (payload, context) -> context.client().execute(() ->
+                        ModUtils.playActivateAnimation(
+                                payload.itemStack(),
+                                payload.entityId()
+                        )
+                )
+        );
+
+        ParticleFactoryRegistry.getInstance().register(
+                ModParticles.VOID_TOTEM_PARTICLE,
+                VoidTotemParticle.Factory::new
+        );
+
+        ModModelLayers.registerModelLayers();
+        EntityRendererFactories.register(ModEntities.GLASS_ITEM_FRAME, GlassItemFrameRenderer::new);
+        EntityRendererFactories.register(ModEntities.GLOW_GLASS_ITEM_FRAME, GlassItemFrameRenderer::new);
+        BlockRenderLayerMap.putBlock(ModBlocks.CAVE_ROOT, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(ModBlocks.CHANDELIER, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(ModBlocks.SOUL_CHANDELIER, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(ModBlocks.COPPER_CHANDELIER, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(ModBlocks.GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.BLACK_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.BLACK_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.GRAY_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.GRAY_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.LIGHT_GRAY_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.LIGHT_GRAY_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.WHITE_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.WHITE_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.PINK_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.PINK_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.RED_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.RED_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.ORANGE_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.ORANGE_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.YELLOW_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.YELLOW_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.GREEN_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.GREEN_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.LIME_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.LIME_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.CYAN_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.CYAN_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.BLUE_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.BLUE_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.LIGHT_BLUE_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.LIGHT_BLUE_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.BROWN_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.BROWN_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.MAGENTA_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.MAGENTA_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.PURPLE_STAINED_GLASS_DOOR, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlock(ModBlocks.PURPLE_STAINED_GLASS_TRAPDOOR, BlockRenderLayer.TRANSLUCENT);
+
+    }
+}

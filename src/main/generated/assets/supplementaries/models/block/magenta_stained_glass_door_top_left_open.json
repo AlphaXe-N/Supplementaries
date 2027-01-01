@@ -1,0 +1,9 @@
+{
+  "parent": "supplementaries:block/parent_glass_door_top_left_open",
+  "textures": {
+    "particle": "supplementaries:block/magenta_stained_glass_door_top",
+    "side": "supplementaries:block/magenta_stained_glass_door_top_side",
+    "top": "supplementaries:block/magenta_stained_glass_door_top",
+    "up": "supplementaries:block/magenta_stained_glass_door_up"
+  }
+}

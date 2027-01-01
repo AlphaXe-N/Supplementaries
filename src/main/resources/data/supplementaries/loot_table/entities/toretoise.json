@@ -1,0 +1,125 @@
+{
+        "type": "minecraft:entity",
+        "pools": [
+                {
+                        "rolls": 1,
+                        "entries": [
+                                {
+                                        "type": "minecraft:item",
+                                        "name": "minecraft:coal",
+                                        "conditions": [
+                                                {
+                                                        "condition": "minecraft:entity_properties",
+                                                        "entity": "this",
+                                                        "predicate": {
+                                                                "nbt": "{HasOre:1b,OreType:1}"
+                                                        }
+                                                }
+                                        ]
+                                }
+                        ]
+                },
+                {
+                        "rolls": 1,
+                        "entries": [
+                                {
+                                        "type": "minecraft:item",
+                                        "name": "minecraft:raw_iron",
+                                        "conditions": [
+                                                {
+                                                        "condition": "minecraft:entity_properties",
+                                                        "entity": "this",
+                                                        "predicate": {
+                                                                "nbt": "{HasOre:1b,OreType:2}"
+                                                        }
+                                                }
+                                        ]
+                                }
+                        ]
+                },
+                {
+                        "rolls": 1,
+                        "entries": [
+                                {
+                                        "type": "minecraft:item",
+                                        "name": "minecraft:redstone",
+                                        "functions": [
+                                                {
+                                                        "function": "minecraft:set_count",
+                                                        "count": {
+                                                                "type": "minecraft:uniform",
+                                                                "min": 4,
+                                                                "max": 5
+                                                        }
+                                                }
+                                        ],
+                                        "conditions": [
+                                                {
+                                                        "condition": "minecraft:entity_properties",
+                                                        "entity": "this",
+                                                        "predicate": {
+                                                                "nbt": "{HasOre:1b,OreType:3}"
+                                                        }
+                                                }
+                                        ]
+                                }
+                        ]
+                },
+                {
+                        "rolls": 1,
+                        "entries": [
+                                {
+                                        "type": "minecraft:item",
+                                        "name": "minecraft:lapis_lazuli",
+                                        "functions": [
+                                                {
+                                                        "function": "minecraft:set_count",
+                                                        "count": {
+                                                                "type": "minecraft:uniform",
+                                                                "min": 4,
+                                                                "max": 9
+                                                        }
+                                                }
+                                        ],
+                                        "conditions": [
+                                                {
+                                                        "condition": "minecraft:entity_properties",
+                                                        "entity": "this",
+                                                        "predicate": {
+                                                                "nbt": "{HasOre:1b,OreType:4}"
+                                                        }
+                                                }
+                                        ]
+                                }
+                        ]
+                },
+                {
+                        "rolls": 1,
+                        "entries": [
+                                {
+                                        "type": "minecraft:item",
+                                        "name": "minecraft:raw_copper",
+                                        "functions": [
+                                                {
+                                                        "function": "minecraft:set_count",
+                                                        "count": {
+                                                                "type": "minecraft:uniform",
+                                                                "min": 2,
+                                                                "max": 5
+                                                        }
+                                                }
+                                        ],
+                                        "conditions": [
+                                                {
+                                                        "condition": "minecraft:entity_properties",
+                                                        "entity": "this",
+                                                        "predicate": {
+                                                                "nbt": "{HasOre:1b,OreType:5}"
+                                                        }
+                                                }
+                                        ]
+                                }
+                        ]
+                }
+        ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "supplementaries:item/totem_of_void_undying"
+  }
+}

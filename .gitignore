@@ -1,0 +1,18 @@
+
+# Gradle
+.gradle/
+build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Minecraft development runs
+run/
+logs/
+crash-reports/
+
+# Operating system
+.DS_Store
+Thumbs.db

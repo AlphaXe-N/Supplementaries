@@ -1,0 +1,8 @@
+{
+  "parent": "supplementaries:block/template_glass_trapdoor_open",
+  "textures": {
+    "side": "supplementaries:block/white_stained_glass_trapdoor_side",
+    "texture": "supplementaries:block/white_stained_glass_trapdoor",
+    "up": "supplementaries:block/white_stained_glass_trapdoor_side_1"
+  }
+}

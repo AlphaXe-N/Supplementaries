@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "mine_toretoise": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.supplementaries.mine_toretoise.title"
+    },
+    "description": {
+      "translate": "advancements.supplementaries.mine_toretoise.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  }
+}

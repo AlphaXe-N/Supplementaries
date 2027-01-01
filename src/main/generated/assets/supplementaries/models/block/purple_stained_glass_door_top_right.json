@@ -1,0 +1,9 @@
+{
+  "parent": "supplementaries:block/parent_glass_door_top_right",
+  "textures": {
+    "particle": "supplementaries:block/purple_stained_glass_door_top",
+    "side": "supplementaries:block/purple_stained_glass_door_top_side",
+    "top": "supplementaries:block/purple_stained_glass_door_top",
+    "up": "supplementaries:block/purple_stained_glass_door_up"
+  }
+}

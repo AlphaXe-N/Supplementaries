@@ -1,0 +1,10 @@
+{
+  "parent": "supplementaries:custom/chandelier",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "supplementaries:block/chandelier_base",
+    "torch2": "supplementaries:block/soul_torch_2",
+    "torch": "supplementaries:block/soul_torch_1",
+    "base": "supplementaries:block/chandelier_base"
+  }
+}

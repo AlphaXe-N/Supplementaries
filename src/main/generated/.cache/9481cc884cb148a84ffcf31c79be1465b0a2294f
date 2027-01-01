@@ -1,0 +1,8 @@
+// 1.21.11	-999999999-01-01T00:00:00	Void Of Saga/Tags for minecraft:item
+90770aae9b134a686cfffcaa705a4cbe10bf9def data/minecraft/tags/item/doors.json
+1565339c631c938ee22c096cda320b7352faf84e data/minecraft/tags/item/slabs.json
+690a1d26f905ab8446f39fa9396a0f1d2119f6c4 data/minecraft/tags/item/stairs.json
+5306360d113cfc25992824e7fa13ed1dd81ac6d2 data/minecraft/tags/item/trapdoors.json
+2e0ada6a835e8b0f902f82a72452d5602a6064e5 data/supplementaries/tags/item/enchantable_books.json
+90770aae9b134a686cfffcaa705a4cbe10bf9def data/supplementaries/tags/item/glass_doors.json
+5306360d113cfc25992824e7fa13ed1dd81ac6d2 data/supplementaries/tags/item/glass_trapdoors.json

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_infused_marineshelf": {
+      "conditions": {
+        "items": [
+          {
+            "items": "supplementaries:infused_marineshelf"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "supplementaries:glowing_infused_marineshelf"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_infused_marineshelf"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "supplementaries:glowing_infused_marineshelf"
+    ]
+  }
+}

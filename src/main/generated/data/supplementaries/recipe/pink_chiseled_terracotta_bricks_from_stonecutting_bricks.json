@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "supplementaries:pink_terracotta_bricks",
+  "result": {
+    "count": 1,
+    "id": "supplementaries:chiseled_pink_terracotta_bricks"
+  }
+}
