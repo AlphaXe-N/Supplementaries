@@ -3,7 +3,7 @@ package net.alphaxe.supplementaries.entity.dragon.egg.habitats;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -17,7 +17,7 @@ public record BiomeHabitat(
     public static final MapCodec<BiomeHabitat> CODEC =
             RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Habitat.withPoints(2, BiomeHabitat::points),
-                    TagKey.codec(Registries.BIOME)
+                    TagKey.codec(RegistryKeys.BIOME)
                             .fieldOf("biome_tag")
                             .forGetter(BiomeHabitat::biomeTag)
             ).apply(instance, BiomeHabitat::new));

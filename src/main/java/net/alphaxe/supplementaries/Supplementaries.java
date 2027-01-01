@@ -81,5 +81,6 @@ public class Supplementaries implements ModInitializer {
 		CompostingChanceRegistry.INSTANCE.add(ModBlocks.CAVE_ROOT, 0.5F);
 		FlammableBlockRegistry.getDefaultInstance().add(ModBlocks.CAVE_ROOT, 5 ,100);
 
+		//test comment added in onInitialize
 	}
 }

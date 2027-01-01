@@ -4,7 +4,7 @@ package net.alphaxe.supplementaries.entity.dragon.egg.habitats;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
-import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -17,7 +17,7 @@ public record NearbyBlocksHabitat(
     public static final MapCodec<NearbyBlocksHabitat> CODEC =
             RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Habitat.withMultiplier(0.5F, NearbyBlocksHabitat::multiplier),
-                    TagKey.codec(Registries.BLOCK)
+                    TagKey.codec(RegistryKeys.BLOCK)
                             .fieldOf("block_tag")
                             .forGetter(NearbyBlocksHabitat::tag)
             ).apply(instance, NearbyBlocksHabitat::new));

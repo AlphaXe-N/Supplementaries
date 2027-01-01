@@ -5,8 +5,8 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alphaxe.supplementaries.Supplementaries;
+import net.alphaxe.supplementaries.block.dragon.HatchableEggBlock;
 import net.alphaxe.supplementaries.entity.dragon.abilities.Ability;
-import net.alphaxe.supplementaries.entity.dragon.egg.HatchableEggBlock;
 import net.alphaxe.supplementaries.entity.dragon.egg.habitats.Habitat;
 import net.alphaxe.supplementaries.util.ModCodecs;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -54,6 +54,12 @@ public record DragonBreed(
      * Full breed definition codec.
      * Used when loading breed data from datapacks.
      */
+
+    public static final RegistryKey<Registry<DragonBreed>> REGISTRY_KEY =
+            RegistryKey.ofRegistry(
+                    Identifier.of(Supplementaries.MOD_ID, "dragon_breeds")
+            );
+
     public static final Codec<DragonBreed> DIRECT_CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
 
@@ -191,10 +197,6 @@ public record DragonBreed(
             PacketCodecs.registryEntry(REGISTRY_KEY);
 
 
-    public static final RegistryKey<Registry<DragonBreed>> REGISTRY_KEY =
-            RegistryKey.ofRegistry(
-                    Identifier.of(Supplementaries.MOD_ID, "dragon_breeds")
-            );
 
 
     @Nullable
