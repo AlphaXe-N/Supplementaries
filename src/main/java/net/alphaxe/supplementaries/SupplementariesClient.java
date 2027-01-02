@@ -5,6 +5,7 @@ import net.alphaxe.supplementaries.block.ModBlocks;
 import net.alphaxe.supplementaries.block.entity.ModBlockEntities;
 import net.alphaxe.supplementaries.block.entity.renderer.custom.EnchantedBookshelfBlockEntityRenderer;
 import net.alphaxe.supplementaries.client.DragonAnimatorManager;
+import net.alphaxe.supplementaries.client.DragonSpawnEggTintSource;
 import net.alphaxe.supplementaries.entity.ModEntities;
 import net.alphaxe.supplementaries.entity.ModModelLayers;
 import net.alphaxe.supplementaries.entity.model.DragonModelPropertiesLoader;
@@ -23,6 +24,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.EntityRendererFactories;
+import net.minecraft.client.render.item.tint.TintSourceTypes;
+import net.minecraft.util.Identifier;
 
 public class SupplementariesClient implements ClientModInitializer {
     @Override
@@ -51,6 +54,12 @@ public class SupplementariesClient implements ClientModInitializer {
         EntityRendererFactories.register(
                 ModEntities.TAMEABLE_DRAGON,
                 DragonRenderer::new
+        );
+
+
+        TintSourceTypes.ID_MAPPER.put(
+                Identifier.of(Supplementaries.MOD_ID, "dragon_spawn_egg"),
+                DragonSpawnEggTintSource.CODEC
         );
 
         DragonModelPropertiesLoader.register();
