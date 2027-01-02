@@ -5,8 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.alphaxe.supplementaries.Supplementaries;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceType;
@@ -19,13 +18,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class DragonModelPropertiesLoader
-        implements SimpleSynchronousResourceReloadListener {
+        implements ResourceManagerReloadListener {
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger("Dragon Model Properties");
 
     private static final String FOLDER =
             "models/entity/dragon/breed/properties";
+
+    private static final Identifier ID =
+            Identifier.of(Supplementaries.MOD_ID, "dragon_model_properties");
 
     public static final DragonModelPropertiesLoader INSTANCE =
             new DragonModelPropertiesLoader();
@@ -36,20 +38,12 @@ public final class DragonModelPropertiesLoader
     }
 
     public static void register() {
-        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES)
-                .registerReloadListener(INSTANCE);
+        ResourceLoader.get(ResourceType.CLIENT_RESOURCES)
+                .registerReloader(ID, INSTANCE);
     }
 
     @Override
-    public Identifier getFabricId() {
-        return Identifier.of(
-                Supplementaries.MOD_ID,
-                "dragon_model_properties"
-        );
-    }
-
-    @Override
-    public void reload(ResourceManager manager) {
+    public void onResourceManagerReload(ResourceManager manager) {
         Map<Identifier, DragonModel> loaded = new HashMap<>();
 
         manager.findResources(
@@ -82,7 +76,10 @@ public final class DragonModelPropertiesLoader
 
                 loaded.put(breedId, new DragonModel(root));
 
-                LOGGER.info("Loaded dragon model properties for {}", breedId);
+                LOGGER.info(
+                        "Loaded dragon model properties for {}",
+                        breedId
+                );
 
             } catch (Exception exception) {
                 LOGGER.error(
@@ -95,7 +92,10 @@ public final class DragonModelPropertiesLoader
 
         MODELS = Map.copyOf(loaded);
 
-        LOGGER.info("Loaded {} dragon breed model definitions", MODELS.size());
+        LOGGER.info(
+                "Loaded {} dragon breed model definitions",
+                MODELS.size()
+        );
     }
 
     public static DragonModel getModel(Identifier breedId) {

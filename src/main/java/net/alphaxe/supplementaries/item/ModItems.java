@@ -3,6 +3,7 @@ package net.alphaxe.supplementaries.item;
 
 import net.alphaxe.supplementaries.Supplementaries;
 import net.alphaxe.supplementaries.entity.ModEntities;
+import net.alphaxe.supplementaries.item.custom.DragonSpawnEggItem;
 import net.alphaxe.supplementaries.item.custom.GlassItemFrameItem;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.TypedEntityData;
@@ -20,6 +21,11 @@ import java.util.function.Function;
 
 public class ModItems {
 
+    public static final Item DRAGON_SPAWN_EGG =
+            registerItem(
+                    "dragon_spawn_egg",
+                    DragonSpawnEggItem::new
+            );
 
     public static final Item VOID_TOTEM =
             registerItem("totem_of_void_undying",

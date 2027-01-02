@@ -39,6 +39,8 @@ public class ModItemGroups {
                         entries.add(ModItems.REDSTONE_TORETOISE_SPAWN_EGG);
                         entries.add(ModItems.LAPIS_TORETOISE_SPAWN_EGG);
 
+                        entries.add(ModItems.DRAGON_SPAWN_EGG);
+
                         entries.add(ModBlocks.CHANDELIER);
                         entries.add(ModBlocks.SOUL_CHANDELIER);
                         entries.add(ModBlocks.COPPER_CHANDELIER);
