@@ -6,6 +6,7 @@ import net.alphaxe.supplementaries.block.entity.ModBlockEntities;
 import net.alphaxe.supplementaries.block.entity.renderer.custom.EnchantedBookshelfBlockEntityRenderer;
 import net.alphaxe.supplementaries.client.DragonAnimatorManager;
 import net.alphaxe.supplementaries.client.DragonSpawnEggTintSource;
+import net.alphaxe.supplementaries.client.model.DragonEggModelPlugin;
 import net.alphaxe.supplementaries.entity.ModEntities;
 import net.alphaxe.supplementaries.entity.ModModelLayers;
 import net.alphaxe.supplementaries.entity.model.DragonModelPropertiesLoader;
@@ -18,6 +19,7 @@ import net.alphaxe.supplementaries.particle.ModParticles;
 import net.alphaxe.supplementaries.particle.VoidTotemParticle;
 import net.alphaxe.supplementaries.util.ModUtils;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
@@ -56,6 +58,8 @@ public class SupplementariesClient implements ClientModInitializer {
                 DragonRenderer::new
         );
 
+
+        ModelLoadingPlugin.register(new DragonEggModelPlugin());
 
         TintSourceTypes.ID_MAPPER.put(
                 Identifier.of(Supplementaries.MOD_ID, "dragon_spawn_egg"),
