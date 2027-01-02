@@ -33,6 +33,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -356,6 +357,27 @@ public class TameableDragon extends TameableEntity {
             return ActionResult.PASS;
         }
 
+        // Feeding and healing
+        if (getHealth() < getMaxHealth()
+                && stack.isIn(ItemTags.MEAT)) {
+
+            if (!getEntityWorld().isClient()) {
+                heal(4.0F);
+
+                playSound(
+                        SoundEvents.ENTITY_GENERIC_EAT.value(),
+                        0.7F,
+                        1.0F
+                );
+
+                if (!player.isCreative()) {
+                    stack.decrement(1);
+                }
+            }
+
+            return ActionResult.SUCCESS;
+        }
+
         // Saddling
         if (!isSaddled() && stack.isOf(Items.SADDLE)) {
             if (!getEntityWorld().isClient()) {
@@ -370,6 +392,22 @@ public class TameableDragon extends TameableEntity {
                         SoundEvents.ENTITY_HORSE_SADDLE,
                         SoundCategory.NEUTRAL,
                         0.5F,
+                        1.0F
+                );
+            }
+
+            return ActionResult.SUCCESS;
+        }
+// Recover saddle with shears
+        if (isSaddled() && stack.isOf(Items.SHEARS)) {
+            if (!getEntityWorld().isClient()) {
+                dropStack(new ItemStack(Items.SADDLE));
+
+                setSaddled(false);
+
+                playSound(
+                        SoundEvents.ENTITY_SHEEP_SHEAR.value(),
+                        1.0F,
                         1.0F
                 );
             }
