@@ -25,13 +25,21 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -145,6 +153,185 @@ public class TameableDragon extends TameableEntity {
         DragonBreed breed = getBreed();
 
         return breed != null && stack.isIn(breed.breedingItems());
+    }
+
+
+    @Override
+
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        ItemStack stack = player.getStackInHand(hand);
+        DragonBreed breed = getBreed();
+
+        // Taming
+        if (!isTamed()) {
+            if (breed == null || !stack.isIn(breed.tamingItems())) {
+                return ActionResult.PASS;
+            }
+
+            if (!getEntityWorld().isClient()) {
+                if (!player.isCreative()) {
+                    stack.decrement(1);
+                }
+
+                if (getRandom().nextInt(5) == 0) {
+                    setTamedBy(player);
+                    setSitting(true);
+                    getEntityWorld().sendEntityStatus(this, (byte) 7);
+                } else {
+                    getEntityWorld().sendEntityStatus(this, (byte) 6);
+                }
+            }
+
+            return ActionResult.SUCCESS;
+        }
+
+        // Only the owner can manage or ride their dragon.
+        if (!isOwner(player)) {
+            return ActionResult.PASS;
+        }
+
+        // Saddling
+        if (!isSaddled() && stack.isOf(Items.SADDLE)) {
+            if (!getEntityWorld().isClient()) {
+                if (!player.isCreative()) {
+                    stack.decrement(1);
+                }
+
+                setSaddled(true);
+                getEntityWorld().playSound(
+                        null,
+                        getX(), getY(), getZ(),
+                        SoundEvents.ENTITY_HORSE_SADDLE,
+                        SoundCategory.NEUTRAL,
+                        0.5F,
+                        1.0F
+                );
+            }
+
+            return ActionResult.SUCCESS;
+        }
+
+        // Sit / stand
+        if (player.isSneaking() || stack.isOf(Items.BONE)) {
+            if (!getEntityWorld().isClient()) {
+                boolean sitting = !isSitting();
+
+                setSitting(sitting);
+
+                if (sitting) {
+                    getNavigation().stop();
+                    setTarget(null);
+                }
+            }
+
+            return ActionResult.SUCCESS;
+        }
+
+        // Mounting
+        if (isSaddled() && !isHatchling() && stack.isEmpty()) {
+            if (!getEntityWorld().isClient()) {
+                getNavigation().stop();
+                setTarget(null);
+                player.startRiding(this);
+            }
+
+            setSitting(false);
+            setInSittingPose(false);
+
+            return ActionResult.SUCCESS;
+        }
+
+        return super.interactMob(player, hand);
+    }
+
+// =========================================================
+// RIDING AND FLIGHT CONTROLS
+// =========================================================
+
+    @Override
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return getFirstPassenger() instanceof PlayerEntity player
+                && isOwner(player)
+                ? player
+                : null;
+    }
+
+    @Override
+    protected void tickControlled(
+            PlayerEntity controllingPlayer,
+            Vec3d movementInput
+    ) {
+        super.tickControlled(controllingPlayer, movementInput);
+
+        // Follow the rider's direction.
+        float targetYaw = controllingPlayer.getYaw();
+
+        setYaw(MathHelper.lerpAngleDegrees(
+                0.35F,
+                getYaw(),
+                targetYaw
+        ));
+
+        // Allow the rider's view to influence the dragon's pitch.
+        setPitch(controllingPlayer.getPitch() * 0.68F);
+
+        bodyYaw = getYaw();
+        headYaw = getYaw();
+
+        // Upward movement can initiate takeoff.
+        if (!isFlying() && canFly() && movementInput.y > 0.1D) {
+            liftOff();
+        }
+    }
+
+    @Override
+    protected Vec3d getControlledMovementInput(
+            PlayerEntity controllingPlayer,
+            Vec3d movementInput
+    ) {
+        Vec3d input = super.getControlledMovementInput(
+                controllingPlayer,
+                movementInput
+        );
+
+        if (!isFlying()) {
+            return input;
+        }
+
+        // Looking upward makes the dragon ascend;
+        // looking downward makes it descend.
+        double vertical = MathHelper.clamp(
+                -controllingPlayer.getPitch() / 90.0D,
+                -1.0D,
+                1.0D
+        );
+
+        return new Vec3d(
+                input.x,
+                vertical,
+                input.z
+        );
+    }
+
+    @Override
+    public void travel(Vec3d movementInput) {
+        if (isFlying() && getControllingPassenger() != null) {
+            travelFlying(
+                    movementInput,
+                    (float) getAttributeValue(
+                            EntityAttributes.FLYING_SPEED
+                    )
+            );
+            return;
+        }
+
+        super.travel(movementInput);
+    }
+
+    @Override
+    protected float getJumpVelocity() {
+        return super.getJumpVelocity() * (canFly() ? 3.0F : 1.0F);
     }
 
     @Override

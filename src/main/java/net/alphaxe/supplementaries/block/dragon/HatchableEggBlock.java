@@ -184,7 +184,10 @@ public class HatchableEggBlock extends DragonEggBlock implements BlockEntityProv
             );
         }
 
-        TameableDragon dragon = ModEntities.TAMEABLE_DRAGON.create(world);
+        TameableDragon dragon = new TameableDragon(
+                ModEntities.TAMEABLE_DRAGON,
+                world
+        );
 
         if (dragon == null) {
             return;
