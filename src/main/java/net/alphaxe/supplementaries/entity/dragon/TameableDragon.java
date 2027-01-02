@@ -2,12 +2,16 @@
 package net.alphaxe.supplementaries.entity.dragon;
 
 import net.alphaxe.supplementaries.Supplementaries;
+import net.alphaxe.supplementaries.block.ModBlocks;
+import net.alphaxe.supplementaries.block.dragon.HatchableEggBlock;
+import net.alphaxe.supplementaries.block.entity.custom.HatchableEggBlockEntity;
 import net.alphaxe.supplementaries.entity.dragon.abilities.Ability;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonBreedGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonFollowOwnerGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonMoveController;
 import net.alphaxe.supplementaries.sound.ModSounds;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
@@ -835,7 +839,65 @@ public class TameableDragon extends TameableEntity {
             return;
         }
 
-        // Offspring egg placement and breed inheritance go here.
+        RegistryEntry<DragonBreed> parentBreed = getBreedHolder();
+        RegistryEntry<DragonBreed> mateBreed = dragonMate.getBreedHolder();
+
+        if (parentBreed == null || mateBreed == null) {
+            return;
+        }
+
+        // Resolve the parent breed IDs.
+        Identifier parentId = Identifier.tryParse(parentBreed.getIdAsString());
+        Identifier mateId = Identifier.tryParse(mateBreed.getIdAsString());
+
+        if (parentId == null || mateId == null) {
+            return;
+        }
+
+        // Check whether these breeds have a special cross-breed.
+        Identifier offspringId = CrossBreedingManager.INSTANCE.getCrossBreed(
+                parentId,
+                mateId
+        );
+
+        // Otherwise, inherit one of the parents' breeds.
+        if (offspringId == null) {
+            offspringId = getRandom().nextBoolean()
+                    ? parentId
+                    : mateId;
+        }
+
+        // Place the hatchable egg.
+        BlockPos eggPos = getBlockPos();
+
+        var eggState = ModBlocks.HATCHABLE_EGG
+                .getDefaultState()
+                .with(HatchableEggBlock.HATCHING, true);
+
+        if (!world.setBlockState(eggPos, eggState, Block.NOTIFY_ALL)) {
+            return;
+        }
+
+        if (!(world.getBlockEntity(eggPos)
+                instanceof HatchableEggBlockEntity egg)) {
+            world.removeBlock(eggPos, false);
+            return;
+        }
+
+        // Assign the offspring breed.
+        egg.setBreedId(offspringId);
+
+        // Combine the parents' custom names when both have one.
+        if (hasCustomName() && dragonMate.hasCustomName()) {
+            String firstName = getCustomName().getString();
+            String secondName = dragonMate.getCustomName().getString();
+
+            egg.setCustomName(firstName + " " + secondName);
+        }
+
+        // Record reproduction.
+        reproductionCount++;
+        dragonMate.reproductionCount++;
     }
 
     @Override
