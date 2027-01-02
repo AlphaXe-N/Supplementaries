@@ -84,5 +84,67 @@
       "dig/stone3",
       "dig/stone4"
     ]
+  },
+
+  "entity.dragon.ambient": {
+    "sounds": [
+      {
+        "name": "supplementaries:entity/dragon/breathe1",
+        "volume": 0.5,
+        "pitch": 0.5,
+        "weight": 3
+      },
+      {
+        "name": "supplementaries:entity/dragon/breathe2",
+        "volume": 0.5,
+        "pitch": 0.5,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:entity.ender_dragon.growl",
+        "type": "event"
+      }
+    ],
+    "subtitle": "subtitles.entity.dragon.ambient"
+  },
+  "entity.dragon.step": {
+    "sounds": [
+      {
+        "name": "supplementaries:entity/dragon/step1"
+      },
+      {
+        "name": "supplementaries:entity/dragon/step2"
+      },
+      {
+        "name": "supplementaries:entity/dragon/step3"
+      },
+      {
+        "name": "supplementaries:entity/dragon/step4"
+      }
+    ],
+    "subtitle": "subtitles.entity.dragon.step"
+  },
+  "entity.dragon.death": {
+    "sounds": [
+      {
+        "name": "supplementaries:entity/dragon/death"
+      }
+    ],
+    "subtitle": "subtitles.entity.dragon.death"
+  },
+  "entity.dragon.ambient.ghost": {
+    "sounds": [
+      {
+        "name": "supplementaries:entity.dragon.ambient",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:entity.skeleton.ambient",
+        "volume": 0.35,
+        "pitch": 0.5,
+        "type": "event"
+      }
+    ],
+    "subtitle": "subtitles.entity.dragon.ambient.ghost"
   }
 }

@@ -7,6 +7,8 @@ import net.alphaxe.supplementaries.block.entity.renderer.custom.EnchantedBookshe
 import net.alphaxe.supplementaries.client.DragonAnimatorManager;
 import net.alphaxe.supplementaries.entity.ModEntities;
 import net.alphaxe.supplementaries.entity.ModModelLayers;
+import net.alphaxe.supplementaries.entity.model.DragonModelPropertiesLoader;
+import net.alphaxe.supplementaries.entity.renderer.custom.DragonRenderer;
 import net.alphaxe.supplementaries.entity.renderer.custom.GlassItemFrameRenderer;
 import net.alphaxe.supplementaries.entity.renderer.custom.ToretoiseRenderer;
 import net.alphaxe.supplementaries.network.DecorativeArmorClientNetworking;
@@ -45,6 +47,13 @@ public class SupplementariesClient implements ClientModInitializer {
                         )
                 )
         );
+
+        EntityRendererFactories.register(
+                ModEntities.TAMEABLE_DRAGON,
+                DragonRenderer::new
+        );
+
+        DragonModelPropertiesLoader.register();
 
         ParticleFactoryRegistry.getInstance().register(
                 ModParticles.VOID_TOTEM_PARTICLE,

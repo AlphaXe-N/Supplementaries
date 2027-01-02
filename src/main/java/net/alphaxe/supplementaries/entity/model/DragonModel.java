@@ -1,6 +1,8 @@
 
 package net.alphaxe.supplementaries.entity.model;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.alphaxe.supplementaries.client.model.ModelPartProxy;
 import net.alphaxe.supplementaries.entity.renderer.state.DragonRenderState;
 import net.minecraft.client.model.*;
@@ -513,6 +515,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
     }
 
 
+
     public record Properties(
             boolean middleTailScales,
             boolean tailHorns,
@@ -520,5 +523,21 @@ public class DragonModel extends EntityModel<DragonRenderState> {
     ) {
         public static final Properties STANDARD =
                 new Properties(true, false, false);
+
+        public static final Codec<Properties> CODEC =
+                RecordCodecBuilder.create(instance -> instance.group(
+                        Codec.BOOL.optionalFieldOf(
+                                "middle_tail_scales", true
+                        ).forGetter(Properties::middleTailScales),
+
+                        Codec.BOOL.optionalFieldOf(
+                                "tail_horns", false
+                        ).forGetter(Properties::tailHorns),
+
+                        Codec.BOOL.optionalFieldOf(
+                                "thin_legs", false
+                        ).forGetter(Properties::thinLegs)
+                ).apply(instance, Properties::new));
     }
+
 }

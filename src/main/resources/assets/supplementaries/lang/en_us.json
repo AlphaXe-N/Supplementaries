@@ -151,5 +151,53 @@
   "block.supplementaries.black_stained_glass_door": "Black Stained Glass Door",
   "block.supplementaries.black_stained_glass_trapdoor": "Black Stained Glass Trapdoor",
 
-  "itemgroup.supplementaries.supplementaries": "Supplementaries"
+  "itemgroup.supplementaries.supplementaries": "Supplementaries",
+
+  "entity.supplementaries.dragon": "Dragon",
+
+  "dragon_breed.supplementaries.aether": "Aether Dragon",
+  "dragon_breed.supplementaries.fire": "Fire Dragon",
+  "dragon_breed.supplementaries.end": "End Dragon",
+  "dragon_breed.supplementaries.forest": "Forest Dragon",
+  "dragon_breed.supplementaries.ghost": "Ghost Dragon",
+  "dragon_breed.supplementaries.ice": "Ice Dragon",
+  "dragon_breed.supplementaries.nether": "Nether Dragon",
+  "dragon_breed.supplementaries.water": "Water Dragon",
+
+  "item.supplementaries.spawn_egg.supplementaries.aether": "Aether Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.fire": "Fire Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.end": "End Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.forest": "Forest Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.ghost": "Ghost Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.ice": "Ice Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.nether": "Nether Dragon Spawn Egg",
+  "item.supplementaries.spawn_egg.supplementaries.water": "Water Dragon Spawn Egg",
+
+  "block.supplementaries.dragon_egg.remaining_time": "Hatches in %s seconds.",
+  "block.supplementaries.dragon_egg.hatch_stage.0": "It looks like this Egg will take a long time to hatch.",
+  "block.supplementaries.dragon_egg.hatch_stage.1": "What will hatch from this? It doesn't seem close to hatching.",
+  "block.supplementaries.dragon_egg.hatch_stage.2": "It appears to move occasionally. It may be close to hatching.",
+  "block.supplementaries.dragon_egg.hatch_stage.3": "Sounds can be heard coming from inside! It will hatch soon!",
+
+  "block.supplementaries.dragon_egg.supplementaries.aether": "Aether Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.fire": "Fire Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.end": "End Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.forest": "Forest Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.ghost": "Ghost Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.ice": "Ice Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.nether": "Nether Dragon Egg",
+  "block.supplementaries.dragon_egg.supplementaries.water": "Water Dragon Egg",
+
+  "key.category.supplementaries": "Dragon Mounts",
+  "key.supplementaries.flight_descent": "Flight Descent",
+  "key.supplementaries.camera_flight": "Flight Commands",
+
+  "mount.dragon.vertical_controls": "Press %s to Ascend and %s to Descend",
+  "mount.dragon.camera_controls.enabled": "%s will now Ascend Toward Your Direction",
+  "mount.dragon.camera_controls.disabled": "%s will now only Ascend on your Command",
+
+  "subtitles.entity.dragon.ambient": "Dragon speaks",
+  "subtitles.entity.dragon.step": "Dragon stomps",
+  "subtitles.entity.dragon.death": "Dragon screeches",
+  "subtitles.entity.dragon.ambient.ghost": "Dragon speaks"
 }
