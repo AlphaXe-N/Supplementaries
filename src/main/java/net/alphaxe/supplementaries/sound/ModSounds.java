@@ -9,6 +9,15 @@ import net.minecraft.util.Identifier;
 
 public class ModSounds {
 
+    public static final SoundEvent DRAGON_AMBIENT =
+            registerSoundEvent("entity.dragon.ambient");
+
+    public static final SoundEvent DRAGON_STEP =
+            registerSoundEvent("entity.dragon.step");
+
+    public static final SoundEvent DRAGON_DEATH =
+            registerSoundEvent("entity.dragon.death");
+
     public static final SoundEvent TORETOISE_IDLE =
             registerSoundEvent("entity.toretoise.idle");
 

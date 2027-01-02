@@ -6,7 +6,9 @@ import net.alphaxe.supplementaries.entity.dragon.abilities.Ability;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonBreedGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonFollowOwnerGoal;
 import net.alphaxe.supplementaries.entity.dragon.ai.DragonMoveController;
+import net.alphaxe.supplementaries.sound.ModSounds;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -17,6 +19,7 @@ import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandler;
@@ -32,12 +35,15 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -155,9 +161,169 @@ public class TameableDragon extends TameableEntity {
         return breed != null && stack.isIn(breed.breedingItems());
     }
 
+    private double lastAbilityX;
+    private double lastAbilityY;
+    private double lastAbilityZ;
+    private boolean abilityPositionInitialized;
+    // =========================================================
+// FLIGHT STATE
+// =========================================================
+
+    // =========================================================
+// DRAGON SOUNDS
+// =========================================================
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        DragonBreed breed = getBreed();
 
+        if (breed != null && breed.ambientSound().isPresent()) {
+            return breed.ambientSound().get().value();
+        }
+
+        return ModSounds.DRAGON_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.ENTITY_ENDER_DRAGON_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.DRAGON_DEATH;
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (!isTouchingWater()) {
+            playSound(
+                    ModSounds.DRAGON_STEP,
+                    0.5F,
+                    0.8F + getRandom().nextFloat() * 0.4F
+            );
+        }
+    }
+
+    public SoundEvent getWingsSound() {
+        return SoundEvents.ENTITY_ENDER_DRAGON_FLAP;
+    }
+
+    public RegistryEntry.Reference<SoundEvent> getAttackSound() {
+        return SoundEvents.ENTITY_GENERIC_EAT;
+    }
+
+    private void updateNearGround() {
+        double clearance = GROUND_CLEARANCE_THRESHOLD * getAgeScale();
+
+        Box clearanceBox = new Box(
+                getX() - 0.1,
+                getY() - clearance,
+                getZ() - 0.1,
+                getX() + 0.1,
+                getY(),
+                getZ() + 0.1
+        );
+
+        nearGround = isOnGround()
+                || !getEntityWorld().isSpaceEmpty(this, clearanceBox);
+    }
+
+    public boolean shouldFly() {
+        if (isFlying()) {
+            return !isOnGround();
+        }
+
+        return canFly() && !isTouchingWater() && !isNearGround();
+    }
+
+    private void updateFlightState() {
+        boolean shouldFly = shouldFly();
+
+        if (shouldFly == isFlying()) {
+            return;
+        }
+
+        setFlying(shouldFly);
+
+        if (!getEntityWorld().isClient()) {
+            setNavigation(shouldFly);
+        }
+    }
+
+    private void updateMovementAbilities() {
+        if (getEntityWorld().isClient()) {
+            return;
+        }
+
+        if (!abilityPositionInitialized) {
+            lastAbilityX = getX();
+            lastAbilityY = getY();
+            lastAbilityZ = getZ();
+            abilityPositionInitialized = true;
+            return;
+        }
+
+        double dx = getX() - lastAbilityX;
+        double dy = getY() - lastAbilityY;
+        double dz = getZ() - lastAbilityZ;
+
+        double movementSquared = dx * dx + dy * dy + dz * dz;
+
+        lastAbilityX = getX();
+        lastAbilityY = getY();
+        lastAbilityZ = getZ();
+
+        if (movementSquared < 0.0025D) {
+            return;
+        }
+
+        for (Ability ability : getAbilities()) {
+            ability.onMove(this);
+        }
+    }
+
+// =========================================================
+// DRAGON TICKING
+// =========================================================
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (getEntityWorld().isClient()) {
+            // Vanilla does not continuously advance the dragon's age client-side.
+            int age = getBreedingAge();
+
+            if (age < 0) {
+                setBreedingAge(age + 1);
+            } else if (age > 0) {
+                setBreedingAge(age - 1);
+            }
+        } else {
+            // Periodically synchronize the age to clients.
+            if (!isAdult() && age % AGE_UPDATE_INTERVAL == 0) {
+                dataTracker.set(DATA_AGE, getBreedingAge());
+            }
+
+            if (isAlive() && getRandom().nextFloat() < 0.001F) {
+                heal(1.0F);
+            }
+        }
+
+        updateAgeProgress();
+        updateNearGround();
+        updateFlightState();
+
+        for (Ability ability : getAbilities()) {
+            ability.tick(this);
+        }
+
+        updateMovementAbilities();
+    }
+
+
+    @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
         DragonBreed breed = getBreed();
