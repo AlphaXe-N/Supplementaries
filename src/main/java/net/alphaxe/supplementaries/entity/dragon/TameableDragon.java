@@ -9,10 +9,7 @@ import net.alphaxe.supplementaries.entity.dragon.ai.DragonMoveController;
 import net.alphaxe.supplementaries.sound.ModSounds;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry;
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.ai.pathing.BirdNavigation;
 import net.minecraft.entity.ai.pathing.MobNavigation;
@@ -160,6 +157,83 @@ public class TameableDragon extends TameableEntity {
         DragonBreed breed = getBreed();
 
         return breed != null && stack.isIn(breed.breedingItems());
+    }
+
+    // =========================================================
+// DAMAGE AND DEATH
+// =========================================================
+
+    @Override
+    public boolean handleFallDamage(
+            double fallDistance,
+            float damagePerDistance,
+            DamageSource damageSource
+    ) {
+        // Dragons capable of flight are immune to fall damage.
+        return !canFly()
+                && super.handleFallDamage(
+                fallDistance,
+                damagePerDistance,
+                damageSource
+        );
+    }
+
+    @Override
+    public boolean isInvulnerableTo(
+            ServerWorld world,
+            DamageSource source
+    ) {
+        // Prevent a dragon from damaging itself or its passengers.
+        if (source.getAttacker() == this
+                || (source.getAttacker() != null
+                && hasPassenger(source.getAttacker()))) {
+            return true;
+        }
+
+        // Apply breed-specific damage immunities.
+        DragonBreed breed = getBreed();
+
+        if (breed != null
+                && breed.immunities().contains(
+                source.getTypeRegistryEntry()
+        )) {
+            return true;
+        }
+
+        return super.isInvulnerableTo(world, source);
+    }
+
+
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 240;
+    }
+
+    @Override
+    public float getSoundPitch() {
+        return 2.0F - getAgeScale();
+    }
+
+
+    @Override
+    protected float getSoundVolume() {
+        return getAgeScale();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        // The breed may not be initialized during entity construction.
+        if (getBreed() != null) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        removeAllPassengers();
+        setVelocity(Vec3d.ZERO);
+        super.onDeath(damageSource);
     }
 
     private double lastAbilityX;
@@ -370,6 +444,7 @@ public class TameableDragon extends TameableEntity {
                         1.0F
                 );
 
+
                 if (!player.isCreative()) {
                     stack.decrement(1);
                 }
@@ -401,15 +476,18 @@ public class TameableDragon extends TameableEntity {
 // Recover saddle with shears
         if (isSaddled() && stack.isOf(Items.SHEARS)) {
             if (!getEntityWorld().isClient()) {
-                dropStack(new ItemStack(Items.SADDLE));
-
+                getEntityWorld().spawnEntity(
+                        new ItemEntity(
+                                getEntityWorld(),
+                                getX(),
+                                getY(),
+                                getZ(),
+                                new ItemStack(Items.SADDLE)
+                        )
+                );
                 setSaddled(false);
 
-                playSound(
-                        SoundEvents.ENTITY_SHEEP_SHEAR.value(),
-                        1.0F,
-                        1.0F
-                );
+                playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
             }
 
             return ActionResult.SUCCESS;
