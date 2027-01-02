@@ -2,6 +2,8 @@ package net.alphaxe.supplementaries.item;
 
 import net.alphaxe.supplementaries.Supplementaries;
 import net.alphaxe.supplementaries.block.ModBlocks;
+import net.alphaxe.supplementaries.entity.dragon.DragonBreed;
+import net.alphaxe.supplementaries.item.custom.DragonSpawnEggItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -39,7 +41,12 @@ public class ModItemGroups {
                         entries.add(ModItems.REDSTONE_TORETOISE_SPAWN_EGG);
                         entries.add(ModItems.LAPIS_TORETOISE_SPAWN_EGG);
 
-                        entries.add(ModItems.DRAGON_SPAWN_EGG);
+                        displayContext.lookup()
+                                .getOrThrow(DragonBreed.REGISTRY_KEY)
+                                .streamEntries()
+                                .forEach(breed ->
+                                        entries.add(DragonSpawnEggItem.create(breed))
+                                );
 
                         entries.add(ModBlocks.CHANDELIER);
                         entries.add(ModBlocks.SOUL_CHANDELIER);
