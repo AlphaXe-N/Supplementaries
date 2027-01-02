@@ -29,6 +29,11 @@ public class ModNetworking {
                 DecorativeArmorSyncPayload.CODEC
         );
 
+        PayloadTypeRegistry.playC2S().register(
+                DragonFlightControlPayload.ID,
+                DragonFlightControlPayload.CODEC
+        );
+
         ServerPlayNetworking.registerGlobalReceiver(
                 DecorativeArmorSyncPayload.ID,
                 (payload, context) -> {
@@ -75,6 +80,26 @@ public class ModNetworking {
                     for (ServerPlayerEntity tracker : PlayerLookup.tracking(player)) {
                         sendDecorativeArmor(tracker, player, slot);
                     }
+                }
+        );
+
+        ServerPlayNetworking.registerGlobalReceiver(
+                DragonFlightControlPayload.ID,
+                (payload, context) -> {
+                    context.server().execute(() -> {
+                        ServerPlayerEntity player = context.player();
+
+                        if (!(player.getVehicle()
+                                instanceof net.alphaxe.supplementaries.entity.dragon.TameableDragon dragon)) {
+                            return;
+                        }
+
+                        if (dragon.getControllingPassenger() != player) {
+                            return;
+                        }
+
+                        dragon.setRiderDescending(payload.descending());
+                    });
                 }
         );
 

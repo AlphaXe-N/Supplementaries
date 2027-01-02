@@ -109,7 +109,7 @@ public class TameableDragon extends TameableEntity {
     private final List<Ability> abilities = new ArrayList<>();
 
     private int reproductionCount;
-
+    private boolean riderDescending;
 
     private boolean flying;
     private boolean nearGround;
@@ -166,6 +166,14 @@ public class TameableDragon extends TameableEntity {
     // =========================================================
 // DAMAGE AND DEATH
 // =========================================================
+
+    public void setRiderDescending(boolean descending) {
+        this.riderDescending = descending;
+    }
+
+    public boolean isRiderDescending() {
+        return riderDescending;
+    }
 
     @Override
     public boolean handleFallDamage(
@@ -587,11 +595,19 @@ public class TameableDragon extends TameableEntity {
 
         // Looking upward makes the dragon ascend;
         // looking downward makes it descend.
-        double vertical = MathHelper.clamp(
-                -controllingPlayer.getPitch() / 90.0D,
-                -1.0D,
-                1.0D
-        );
+        double vertical;
+
+        if (controllingPlayer.isJumping()) {
+            vertical = 1.0D;
+        } else if (isRiderDescending()) {
+            vertical = -1.0D;
+        } else {
+            vertical = MathHelper.clamp(
+                    -controllingPlayer.getPitch() / 90.0D,
+                    -1.0D,
+                    1.0D
+            );
+        }
 
         return new Vec3d(
                 input.x,
