@@ -12,6 +12,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class HatchableEggBlockEntity extends BlockEntity {
@@ -45,6 +46,28 @@ public class HatchableEggBlockEntity extends BlockEntity {
 
         transition.write(view);
     }
+
+
+    public void updateHabitat() {
+        if (world == null || world.isClient()) {
+            return;
+        }
+
+        Map<Identifier, DragonBreed> availableBreeds = new HashMap<>();
+
+        var registry = DragonBreed.registry(world.getRegistryManager());
+
+        for (Identifier id : registry.getIds()) {
+            DragonBreed breed = registry.get(id);
+
+            if (breed != null) {
+                availableBreeds.put(id, breed);
+            }
+        }
+
+        updateHabitat(availableBreeds);
+    }
+
 
     public void updateHabitat(Map<Identifier, DragonBreed> availableBreeds) {
         if (world == null || world.isClient()) {
